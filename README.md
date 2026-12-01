@@ -10,24 +10,26 @@ LineCut/
 │   ├── public/                       # Fabio
 │   │   ├── manifest.json             # Konfigurasi PWA
 │   │   └── icons/                    # Ikon aplikasi
-│   └── src/
-│       ├── components/               # Fabio + Tio
-│       ├── pages/
-│       │   ├── customer/             # Fabio
-│       │   │   ├── BookingPage.jsx
-│       │   │   ├── BookingDetail.jsx
-│       │   │   └── QueuePage.jsx
-│       │   ├── admin/                # Tio
-│       │   │   ├── DashboardPage.jsx
-│       │   │   ├── QueueManagement.jsx
-│       │   │   ├── ReportsPage.jsx
-│       │   │   └── SettingsPage.jsx
-│       │   └── barber/               # Tio
-│       │       └── BarberQueue.jsx
-│       ├── services/                 # Fabio + Tio
-│       │   └── api.js                # Penghubung frontend ke backend
-│       ├── App.jsx                   # Fabio
-│       └── main.jsx                  # Fabio
+│   ├── src/
+│   │   ├── app/                      # Router, providers, layout (Fabio)
+│   │   ├── components/               # UI dasar + shared (Fabio + Tio)
+│   │   ├── features/
+│   │   │   ├── landing/              # Fabio
+│   │   │   ├── booking/              # Fabio
+│   │   │   ├── queue/                # Fabio
+│   │   │   ├── dashboard/customer/   # Fabio
+│   │   │   ├── auth/                 # Tio
+│   │   │   ├── dashboard/admin/      # Tio
+│   │   │   ├── reports/              # Tio
+│   │   │   └── settings/             # Tio
+│   │   ├── hooks/                    # Hook bersama (Fabio)
+│   │   ├── lib/                      # API client, validator, util (Fabio + Tio)
+│   │   ├── mocks/                    # Mock MSW untuk development (Fabio)
+│   │   ├── types/                    # Tipe data bersama
+│   │   ├── App.tsx                   # Fabio
+│   │   ├── index.css                 # Design token (Fabio)
+│   │   └── main.tsx                  # Fabio
+│   └── tests/                        # Unit + e2e
 │
 ├── backend/                          # Bagas
 │   ├── package.json                  # Konfigurasi backend
@@ -64,10 +66,31 @@ LineCut/
 
 ## Teknologi yang Digunakan
 
-- **Frontend:** React.js
+- **Frontend:** React.js + TypeScript + Vite
 - **Backend:** Next.js
 - **Database:** Neon PostgreSQL
 - **Platform:** Progressive Web App (PWA)
+- **Mock development:** MSW (Mock Service Worker)
+- **Testing:** Vitest + Testing Library
+
+## Menjalankan Frontend
+
+```bash
+cd frontend
+npm install
+copy .env.example .env.local
+npm run dev
+```
+
+Default `.env.example` mengaktifkan mock (`VITE_USE_MOCK=true`), jadi frontend bisa dicoba
+tanpa backend. Gunakan kode demo `LC-DEMO1` untuk mencoba halaman cek antrean.
+
+Dokumentasi terkait:
+
+- [`frontend/README.md`](frontend/README.md) — setup, script, route, dan struktur.
+- [`docs/ui-ux/customer-flow.md`](docs/ui-ux/customer-flow.md) — alur UI/UX customer.
+- [`docs/api/customer-booking-queue.md`](docs/api/customer-booking-queue.md) — kontrak API booking & antrean.
+- [`docs/testing/frontend-customer.md`](docs/testing/frontend-customer.md) — skenario pengujian.
 
 ## Keterangan
 
