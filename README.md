@@ -1,4 +1,3 @@
-# LineCut-AntreanBarbershop
 
 
 # Struktur Folder Project LineCut
