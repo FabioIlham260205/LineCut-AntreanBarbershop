@@ -85,9 +85,14 @@ export default function QueuePage() {
             <QueueStatusCard queue={queueQuery.data} isFetching={queueQuery.isFetching} />
 
             <div className={styles.actions}>
-              <LinkButton to={`/booking/${queueQuery.data.code}`} variant="secondary">
-                Lihat detail booking
-              </LinkButton>
+              {queueQuery.data.bookingCode ? (
+                <LinkButton
+                  to={`/booking/${queueQuery.data.bookingCode}`}
+                  variant="secondary"
+                >
+                  Lihat detail booking
+                </LinkButton>
+              ) : null}
               {isFinalBookingStatus(queueQuery.data.status) ? (
                 <LinkButton to="/booking">Booking lagi</LinkButton>
               ) : null}

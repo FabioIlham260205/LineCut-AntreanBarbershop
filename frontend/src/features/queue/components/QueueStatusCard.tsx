@@ -12,16 +12,28 @@ interface QueueStatusCardProps {
 }
 
 export function QueueStatusCard({ queue, isFetching }: QueueStatusCardProps) {
+  const isFinal =
+    queue.status === "SELESAI" ||
+    queue.status === "DIBATALKAN" ||
+    queue.status === "NO_SHOW";
   const positionLabel =
-    queue.position === 0 ? "Giliranmu" : `${queue.position} antrean lagi`;
+    queue.status === "DILAYANI"
+      ? "Sedang dilayani"
+      : queue.status === "DIPANGGIL"
+        ? "Segera ke barber"
+        : isFinal
+          ? "—"
+          : queue.position <= 1
+            ? "Giliranmu"
+            : `${queue.position} antrean lagi`;
   const pollSeconds = Math.round(env.queuePollInterval / 1000);
 
   return (
     <Card className={styles.card}>
       <div className={styles.head}>
         <div>
-          <p className={styles.label}>Kode booking</p>
-          <p className={styles.code}>{queue.code}</p>
+          <p className={styles.label}>{queue.bookingCode ? "Kode booking" : "Kode antrean"}</p>
+          <p className={styles.code}>{queue.bookingCode ?? queue.queueCode}</p>
         </div>
         <StatusBadge status={queue.status} />
       </div>
@@ -42,16 +54,16 @@ export function QueueStatusCard({ queue, isFetching }: QueueStatusCardProps) {
 
       <dl className={styles.meta}>
         <div>
-          <dt>Sedang dilayani</dt>
-          <dd>{queue.nowServing ? `No. ${queue.nowServing}` : "—"}</dd>
-        </div>
-        <div>
-          <dt>Total menunggu</dt>
-          <dd>{queue.waitingCount} orang</dd>
+          <dt>Total antrean</dt>
+          <dd>{queue.total} orang</dd>
         </div>
         <div>
           <dt>Estimasi tunggu</dt>
           <dd>{formatWait(queue.estimatedWaitMinutes)}</dd>
+        </div>
+        <div>
+          <dt>Layanan</dt>
+          <dd>{queue.serviceName}</dd>
         </div>
         <div>
           <dt>Diperbarui</dt>

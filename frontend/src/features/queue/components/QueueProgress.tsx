@@ -1,23 +1,23 @@
 import { cn } from "@/lib/cn";
-import type { BookingStatus } from "@/types/booking";
+import type { QueueStatus as QueueStatusValue } from "@linecut/shared";
 import styles from "./QueueProgress.module.css";
 
 const STEPS = [
-  { status: "WAITING", label: "Menunggu" },
-  { status: "CALLED", label: "Dipanggil" },
-  { status: "IN_SERVICE", label: "Dilayani" },
-  { status: "COMPLETED", label: "Selesai" },
+  { status: "MENUNGGU", label: "Menunggu" },
+  { status: "DIPANGGIL", label: "Dipanggil" },
+  { status: "DILAYANI", label: "Dilayani" },
+  { status: "SELESAI", label: "Selesai" },
 ] as const;
 
 interface QueueProgressProps {
-  status: BookingStatus;
+  status: QueueStatusValue;
 }
 
 export function QueueProgress({ status }: QueueProgressProps) {
-  if (status === "CANCELLED" || status === "NO_SHOW") {
+  if (status === "DIBATALKAN" || status === "NO_SHOW") {
     return (
       <p className={styles.stopped}>
-        {status === "CANCELLED"
+        {status === "DIBATALKAN"
           ? "Antrean ini sudah dibatalkan."
           : "Antrean ini ditandai tidak hadir."}
       </p>

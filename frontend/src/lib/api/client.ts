@@ -25,21 +25,45 @@ const FALLBACK_MESSAGES: Record<number, string> = {
 };
 
 function resolveMessage(status: number, body?: ApiErrorBody): string {
-  return body?.message?.trim() || FALLBACK_MESSAGES[status] || "Terjadi kesalahan. Coba lagi.";
+  const message = body?.error?.message?.trim();
+  return message || FALLBACK_MESSAGES[status] || "Terjadi kesalahan. Coba lagi.";
 }
 
+/**
+ * Every successful LineCut response is wrapped as `{ data }` or
+ * `{ data, meta }`. Unwrap it centrally so feature APIs only deal with the
+ * payload, while list endpoints can still read `response.meta`.
+ */
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const body = response.data as unknown;
+
+    if (body !== null && typeof body === "object" && "data" in body) {
+      const envelope = body as { data: unknown; meta?: unknown };
+      (response as { data: unknown }).data = envelope.data;
+      if (envelope.meta !== undefined) {
+        (response as { meta?: unknown }).meta = envelope.meta;
+      }
+    }
+
+    return response;
+  },
   (error: AxiosError<ApiErrorBody>) => {
     if (error.response) {
       const { status, data } = error.response;
+      const apiError = data?.error;
 
       if (status === 401) {
         // TODO(Tio/auth): arahkan staf ke halaman login sesuai role.
       }
 
       return Promise.reject(
-        new ApiError(status, resolveMessage(status, data), data?.code, data?.details),
+        new ApiError(
+          status,
+          resolveMessage(status, data),
+          apiError?.code,
+          apiError?.details,
+        ),
       );
     }
 

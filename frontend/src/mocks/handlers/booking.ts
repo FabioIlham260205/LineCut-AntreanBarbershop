@@ -1,11 +1,23 @@
 import { delay, http, HttpResponse } from "msw";
-import { addBooking, cancelMockBooking, findBooking, isSlotAlreadyFull } from "@/mocks/data";
+import {
+  addBooking,
+  cancelMockBooking,
+  findBooking,
+  isSlotAlreadyFull,
+} from "@/mocks/data";
 import type { CreateBookingInput } from "@/types/booking";
 
 const MOCK_DELAY = 250;
 
-function errorResponse(status: number, code: string, message: string) {
-  return HttpResponse.json({ code, message }, { status });
+function ok(data: unknown, status = 200) {
+  return HttpResponse.json({ data }, { status });
+}
+
+function fail(status: number, code: string, message: string) {
+  return HttpResponse.json(
+    { error: { code, message, details: null } },
+    { status },
+  );
 }
 
 function isCreateBookingInput(value: unknown): value is CreateBookingInput {
@@ -20,57 +32,62 @@ function isCreateBookingInput(value: unknown): value is CreateBookingInput {
 }
 
 export const bookingHandlers = [
-  http.post("/api/bookings", async ({ request }) => {
+  http.post("/api/bookings/guest", async ({ request }) => {
     await delay(MOCK_DELAY);
 
     const body: unknown = await request.json();
     if (!isCreateBookingInput(body)) {
-      return errorResponse(400, "INVALID_BODY", "Data booking tidak lengkap.");
+      return fail(400, "VALIDATION_ERROR", "Data booking tidak lengkap.");
     }
 
     if (isSlotAlreadyFull(body.timeSlot)) {
-      return errorResponse(
+      return fail(
         409,
-        "SLOT_FULL",
+        "SLOT_CONFLICT",
         "Slot jam tersebut sudah penuh. Silakan pilih jam lain.",
       );
     }
 
-    const booking = addBooking(body);
-    return HttpResponse.json(booking, { status: 201 });
+    return ok(addBooking(body), 201);
   }),
 
-  http.get("/api/bookings/:code", async ({ params }) => {
+  http.get("/api/bookings/:code", async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
     const booking = findBooking(String(params.code));
     if (!booking) {
-      return errorResponse(404, "BOOKING_NOT_FOUND", "Kode booking tidak ditemukan.");
+      return fail(404, "NOT_FOUND", "Kode booking tidak ditemukan.");
     }
 
-    return HttpResponse.json(booking);
+    const trackingCode = new URL(request.url).searchParams.get("trackingCode");
+    const demo = booking.code.startsWith("LC-DEMO");
+    if (!demo && booking.trackingCode && trackingCode !== booking.trackingCode) {
+      return fail(404, "NOT_FOUND", "Kode booking tidak ditemukan.");
+    }
+
+    return ok(booking);
   }),
 
-  http.post("/api/bookings/:code/cancel", async ({ params }) => {
+  http.post("/api/bookings/:code/cancel", async ({ params, request }) => {
     await delay(MOCK_DELAY);
 
-    const result = cancelMockBooking(String(params.code));
+    const body = (await request.json().catch(() => ({}))) as {
+      trackingCode?: string;
+    };
+
+    const result = cancelMockBooking(String(params.code), body.trackingCode);
     if ("error" in result) {
-      if (result.error === "NOT_FOUND") {
-        return errorResponse(404, "BOOKING_NOT_FOUND", "Kode booking tidak ditemukan.");
+      if (result.error === "NOT_FOUND" || result.error === "INVALID_TRACKING") {
+        return fail(404, "NOT_FOUND", "Kode booking tidak ditemukan.");
       }
 
-      return errorResponse(
+      return fail(
         409,
-        "NOT_CANCELLABLE",
+        "INVALID_STATUS",
         "Booking ini tidak bisa dibatalkan karena sudah dipanggil atau selesai.",
       );
     }
 
-    return HttpResponse.json({
-      code: result.code,
-      status: result.status,
-      cancelledAt: result.updatedAt ?? new Date().toISOString(),
-    });
+    return ok(result);
   }),
 ];

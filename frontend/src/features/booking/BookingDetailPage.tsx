@@ -19,11 +19,11 @@ import type { Booking } from "@/types/booking";
 import styles from "./BookingDetailPage.module.css";
 
 const STATUS_HINTS: Record<Booking["status"], string> = {
-  WAITING: "Antreanmu masih menunggu. Pantau posisi secara berkala dan datang saat nomor mendekat.",
-  CALLED: "Nomor kamu sedang dipanggil. Segera menuju kasir atau kursi barber.",
-  IN_SERVICE: "Kamu sedang dilayani. Nikmati prosesnya.",
-  COMPLETED: "Layanan sudah selesai. Terima kasih sudah datang ke LineCut.",
-  CANCELLED: "Antrean ini sudah dibatalkan dan tidak aktif lagi.",
+  MENUNGGU: "Antreanmu masih menunggu. Pantau posisi secara berkala dan datang saat nomor mendekat.",
+  DIPANGGIL: "Nomor kamu sedang dipanggil. Segera menuju kasir atau kursi barber.",
+  DILAYANI: "Kamu sedang dilayani. Nikmati prosesnya.",
+  SELESAI: "Layanan sudah selesai. Terima kasih sudah datang ke LineCut.",
+  DIBATALKAN: "Antrean ini sudah dibatalkan dan tidak aktif lagi.",
   NO_SHOW: "Antrean ditandai tidak hadir karena nomor sudah terlewat.",
 };
 
@@ -39,19 +39,9 @@ export default function BookingDetailPage() {
 
   const cancelMutation = useMutation({
     mutationFn: (bookingCode: string) => cancelBooking(bookingCode),
-    onSuccess: (result, bookingCode) => {
-      queryClient.setQueryData<Booking>(["booking", bookingCode], (current) =>
-        current
-          ? {
-              ...current,
-              status: result.status,
-              position: 0,
-              estimatedWaitMinutes: 0,
-              updatedAt: result.cancelledAt,
-            }
-          : current,
-      );
-      void queryClient.invalidateQueries({ queryKey: ["queue", bookingCode] });
+    onSuccess: (booking) => {
+      queryClient.setQueryData<Booking>(["booking", booking.code], booking);
+      void queryClient.invalidateQueries({ queryKey: ["queue", booking.code] });
       setConfirmOpen(false);
       pushToast("Antrean berhasil dibatalkan.", "success");
     },
@@ -115,7 +105,19 @@ export default function BookingDetailPage() {
   const justCreated = Boolean(
     (location.state as { justCreated?: boolean } | null)?.justCreated,
   );
-  const canCancel = booking.status === "WAITING";
+  const canCancel = booking.status === "MENUNGGU";
+  const positionLabel =
+    booking.status === "DILAYANI"
+      ? "Sedang dilayani"
+      : booking.status === "DIPANGGIL"
+        ? "Segera ke barber"
+        : booking.status === "SELESAI" ||
+            booking.status === "DIBATALKAN" ||
+            booking.status === "NO_SHOW"
+          ? "—"
+          : booking.position <= 1
+            ? "Giliranmu"
+            : `${booking.position} lagi`;
 
   return (
     <div className={`container page ${styles.page}`}>
@@ -149,12 +151,12 @@ export default function BookingDetailPage() {
           <div className={styles.queueRow}>
             <div>
               <p className={styles.label}>Nomor antrean</p>
-              <p className={styles.queueNumber}>{booking.queueNumber}</p>
+              <p className={styles.queueNumber}>{booking.queueNumber ?? "—"}</p>
             </div>
             <div className={styles.positionBox}>
               <p className={styles.label}>Posisi</p>
               <p className={styles.position}>
-                {booking.position === 0 ? "Giliranmu" : `${booking.position} lagi`}
+                {positionLabel}
               </p>
             </div>
           </div>

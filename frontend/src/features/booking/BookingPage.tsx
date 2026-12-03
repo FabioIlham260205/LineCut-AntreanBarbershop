@@ -6,7 +6,7 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { createBooking } from "@/features/booking/api";
 import { BookingForm } from "@/features/booking/components/BookingForm";
 import { getErrorMessage } from "@/lib/api/client";
-import { setLastBookingCode } from "@/lib/storage";
+import { setBookingTrackingCode, setLastBookingCode } from "@/lib/storage";
 import type { BookingFormValues } from "@/lib/validators/booking";
 import styles from "./BookingPage.module.css";
 
@@ -18,6 +18,9 @@ export default function BookingPage() {
     mutationFn: createBooking,
     onSuccess: (booking) => {
       setLastBookingCode(booking.code);
+      if (booking.trackingCode) {
+        setBookingTrackingCode(booking.code, booking.trackingCode);
+      }
       queryClient.setQueryData(["booking", booking.code], booking);
       navigate(`/booking/${booking.code}`, { replace: true, state: { justCreated: true } });
     },

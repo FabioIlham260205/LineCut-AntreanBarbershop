@@ -57,7 +57,7 @@ export default function CustomerDashboard() {
             <div className={styles.numberRow}>
               <div>
                 <p className={styles.label}>Nomor antrean</p>
-                <p className={styles.number}>{bookingQuery.data.queueNumber}</p>
+                <p className={styles.number}>{bookingQuery.data.queueNumber ?? "—"}</p>
               </div>
               <div className={styles.waitBox}>
                 <p className={styles.label}>Estimasi tunggu</p>

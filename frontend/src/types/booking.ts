@@ -1,51 +1,18 @@
-export const BOOKING_STATUSES = [
-  "WAITING",
-  "CALLED",
-  "IN_SERVICE",
-  "COMPLETED",
-  "CANCELLED",
-  "NO_SHOW",
-] as const;
+import { ACTIVE_QUEUE_STATUSES } from "@linecut/shared";
+import type { QueueStatus } from "@linecut/shared";
 
-export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+export type {
+  BookingDto as Booking,
+  BookingStatus,
+  CancelBookingInput,
+  GuestBookingInput as CreateBookingInput,
+  QueueStatus,
+} from "@linecut/shared";
 
-export const ACTIVE_BOOKING_STATUSES: readonly BookingStatus[] = [
-  "WAITING",
-  "CALLED",
-  "IN_SERVICE",
-];
-
-export interface Booking {
-  code: string;
-  queueNumber: number;
-  status: BookingStatus;
-  position: number;
-  estimatedWaitMinutes: number;
-  customerName: string;
-  phone: string;
-  visitDate: string;
-  timeSlot: string;
-  createdAt: string;
-  updatedAt?: string;
+export function isActiveBookingStatus(status: QueueStatus): boolean {
+  return (ACTIVE_QUEUE_STATUSES as readonly string[]).includes(status);
 }
 
-export interface CreateBookingInput {
-  customerName: string;
-  phone: string;
-  visitDate: string;
-  timeSlot: string;
-}
-
-export interface CancelBookingResult {
-  code: string;
-  status: BookingStatus;
-  cancelledAt: string;
-}
-
-export function isActiveBookingStatus(status: BookingStatus): boolean {
-  return ACTIVE_BOOKING_STATUSES.includes(status);
-}
-
-export function isFinalBookingStatus(status: BookingStatus): boolean {
+export function isFinalBookingStatus(status: QueueStatus): boolean {
   return !isActiveBookingStatus(status);
 }

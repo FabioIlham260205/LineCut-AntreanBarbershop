@@ -1,27 +1,35 @@
-import type { BookingStatus } from "@/types/booking";
+import type { BookingStatus, QueueStatus } from "@linecut/shared";
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeTone } from "@/components/ui/Badge";
 
-const STATUS_LABELS: Record<BookingStatus, string> = {
-  WAITING: "Menunggu",
-  CALLED: "Dipanggil",
-  IN_SERVICE: "Sedang dilayani",
-  COMPLETED: "Selesai",
-  CANCELLED: "Dibatalkan",
+type AnyStatus = BookingStatus | QueueStatus;
+
+const STATUS_LABELS: Record<AnyStatus, string> = {
+  MENUNGGU_KONFIRMASI: "Menunggu konfirmasi",
+  TERKONFIRMASI: "Terkonfirmasi",
+  CHECK_IN: "Check-in",
+  SELESAI: "Selesai",
+  DIBATALKAN: "Dibatalkan",
   NO_SHOW: "Tidak hadir",
+  MENUNGGU: "Menunggu",
+  DIPANGGIL: "Dipanggil",
+  DILAYANI: "Sedang dilayani",
 };
 
-const STATUS_TONES: Record<BookingStatus, BadgeTone> = {
-  WAITING: "gold",
-  CALLED: "blue",
-  IN_SERVICE: "green",
-  COMPLETED: "neutral",
-  CANCELLED: "red",
+const STATUS_TONES: Record<AnyStatus, BadgeTone> = {
+  MENUNGGU_KONFIRMASI: "gold",
+  TERKONFIRMASI: "blue",
+  CHECK_IN: "blue",
+  SELESAI: "neutral",
+  DIBATALKAN: "red",
   NO_SHOW: "neutral",
+  MENUNGGU: "gold",
+  DIPANGGIL: "blue",
+  DILAYANI: "green",
 };
 
 interface StatusBadgeProps {
-  status: BookingStatus;
+  status: AnyStatus;
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {

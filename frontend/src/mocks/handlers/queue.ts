@@ -3,23 +3,31 @@ import { getMockQueue, getMockQueueSummary } from "@/mocks/data";
 
 const MOCK_DELAY = 250;
 
+function ok(data: unknown) {
+  return HttpResponse.json({ data });
+}
+
+function fail(status: number, code: string, message: string) {
+  return HttpResponse.json(
+    { error: { code, message, details: null } },
+    { status },
+  );
+}
+
 export const queueHandlers = [
-  http.get("/api/queue/today", async () => {
+  http.get("/api/queues/live", async () => {
     await delay(MOCK_DELAY);
-    return HttpResponse.json(getMockQueueSummary());
+    return ok(getMockQueueSummary());
   }),
 
-  http.get("/api/queue/:code", async ({ params }) => {
+  http.get("/api/queues/track/:code", async ({ params }) => {
     await delay(MOCK_DELAY);
 
     const queue = getMockQueue(String(params.code));
     if (!queue) {
-      return HttpResponse.json(
-        { code: "BOOKING_NOT_FOUND", message: "Kode booking tidak ditemukan." },
-        { status: 404 },
-      );
+      return fail(404, "NOT_FOUND", "Kode booking tidak ditemukan.");
     }
 
-    return HttpResponse.json(queue);
+    return ok(queue);
   }),
 ];
