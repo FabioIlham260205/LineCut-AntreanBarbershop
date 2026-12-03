@@ -1,3 +1,4 @@
+import { cancelBookingInputSchema, guestBookingInputSchema } from "@linecut/shared";
 import { z } from "zod";
 
 export const uuidSchema = z.string().uuid("ID tidak valid.");
@@ -83,9 +84,16 @@ export const bookingCreateSchema = z.object({
   notes: z.string().trim().max(500).optional(),
 });
 
-export const bookingCancelSchema = z.object({
-  reason: z.string().trim().max(300).optional(),
+/**
+ * Guest booking (v1.0). The backend resolves `serviceId`/`barberId` when they
+ * are omitted, so the customer only sends name, phone, date, and time.
+ */
+export const guestBookingCreateSchema = guestBookingInputSchema.extend({
+  // Backend normalizes Indonesian phone numbers (62/+62 -> 0) before lookup.
+  phone: phoneSchema,
 });
+
+export const bookingCancelSchema = cancelBookingInputSchema;
 
 export const walkInCreateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
@@ -157,4 +165,5 @@ export const adminUpdateSchema = z.object({
 
 export type CustomerRegisterInput = z.infer<typeof customerRegisterSchema>;
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>;
+export type GuestBookingCreateInput = z.infer<typeof guestBookingCreateSchema>;
 export type WalkInCreateInput = z.infer<typeof walkInCreateSchema>;

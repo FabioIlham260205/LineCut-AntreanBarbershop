@@ -1,14 +1,28 @@
-import { requireCustomer } from "@/lib/auth";
+import { getSession } from "@/lib/auth";
 import { handle, ok } from "@/lib/http";
-import { getBookingByCode } from "@/services/booking.service";
+import { getBookingDetail } from "@/services/booking.service";
 
+/**
+ * GET /api/bookings/:code
+ *
+ * Authorized by:
+ * - a customer session that owns the booking, or
+ * - a `?trackingCode=` query parameter for guest bookings.
+ */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ code: string }> },
 ) {
   return handle(async () => {
-    const session = await requireCustomer(request);
+    const session = await getSession(request);
     const { code } = await params;
-    return ok(await getBookingByCode(code, session.sub));
+    const trackingCode = new URL(request.url).searchParams.get("trackingCode");
+
+    return ok(
+      await getBookingDetail(code, {
+        session,
+        trackingCode,
+      }),
+    );
   });
 }

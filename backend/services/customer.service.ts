@@ -20,7 +20,7 @@ import {
   type Booking,
   type Queue,
 } from "@/db/schema";
-import { ApiError } from "@/lib/errors";
+import { ApiError, isPostgresError } from "@/lib/errors";
 import type { Pagination } from "@/lib/pagination";
 import { paginated } from "@/lib/pagination";
 import { ACTIVE_BOOKING_STATUSES } from "@/lib/status";
@@ -34,6 +34,63 @@ import {
 function withoutPassword<T extends { passwordHash?: string | null }>(row: T) {
   const { passwordHash: _passwordHash, ...rest } = row;
   return rest;
+}
+
+type CustomerIdentity = {
+  id: string;
+  name: string;
+  phone: string;
+  hairNotes: string | null;
+};
+
+/**
+ * Finds a customer by phone or creates a guest (unregistered) customer.
+ * Used by guest booking and walk-in. When the customer later registers,
+ * the registration flow adopts the same row because `customers.phone` is unique.
+ */
+export async function findOrCreateCustomerByPhone(input: {
+  name: string;
+  phone: string;
+  hairNotes?: string | null;
+}): Promise<CustomerIdentity> {
+  const selectIdentity = {
+    id: customers.id,
+    name: customers.name,
+    phone: customers.phone,
+    hairNotes: customers.hairNotes,
+  };
+
+  const [existing] = await db
+    .select(selectIdentity)
+    .from(customers)
+    .where(eq(customers.phone, input.phone))
+    .limit(1);
+
+  if (existing) return existing;
+
+  try {
+    const [created] = await db
+      .insert(customers)
+      .values({
+        name: input.name,
+        phone: input.phone,
+        hairNotes: input.hairNotes ?? null,
+        isRegistered: false,
+      })
+      .returning(selectIdentity);
+    return created;
+  } catch (error) {
+    // Another request may have created the same phone concurrently.
+    if (isPostgresError(error) && error.code === "23505") {
+      const [row] = await db
+        .select(selectIdentity)
+        .from(customers)
+        .where(eq(customers.phone, input.phone))
+        .limit(1);
+      if (row) return row;
+    }
+    throw error;
+  }
 }
 
 export async function getCustomerProfile(customerId: string) {

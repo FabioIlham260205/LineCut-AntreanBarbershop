@@ -22,11 +22,17 @@ import {
 } from "@/db/schema";
 import { writeAudit } from "@/lib/audit";
 import type { SessionPayload } from "@/lib/auth";
-import { nextCounter, formatBookingCode, randomTrackingCode } from "@/lib/counters";
+import {
+  formatBookingCode,
+  formatQueueCode,
+  nextCounter,
+  randomTrackingCode,
+} from "@/lib/counters";
 import { ApiError } from "@/lib/errors";
 import { createNotification } from "@/lib/notifications";
 import type { Pagination } from "@/lib/pagination";
 import { paginated } from "@/lib/pagination";
+import { toBookingDto } from "@/lib/serializers";
 import { getSettings } from "@/lib/settings";
 import {
   ACTIVE_BOOKING_STATUSES,
@@ -36,12 +42,15 @@ import {
 import {
   addMinutes,
   formatJakartaDateTime,
+  jakartaDateTime,
   jakartaDateString,
   jakartaRange,
   todayJakarta,
 } from "@/lib/time";
-import type { BookingCreateInput } from "@/lib/validation";
+import type { BookingCreateInput, GuestBookingCreateInput } from "@/lib/validation";
 import { listSlots } from "./catalog.service";
+import { findOrCreateCustomerByPhone } from "./customer.service";
+import { getQueuePositionAndEstimate } from "./queue.service";
 
 async function getBookingOrThrow(code: string) {
   const booking = await db.query.bookings.findFirst({
@@ -56,6 +65,28 @@ async function getBookingOrThrow(code: string) {
 
   if (!booking) throw ApiError.notFound("Booking tidak ditemukan.");
   return booking;
+}
+
+async function assertBookingLimit(phone: string): Promise<void> {
+  const settings = await getSettings();
+  const [activeCount] = await db
+    .select({ total: count() })
+    .from(bookings)
+    .innerJoin(customers, eq(bookings.customerId, customers.id))
+    .where(
+      and(
+        eq(customers.phone, phone),
+        inArray(bookings.status, [...ACTIVE_BOOKING_STATUSES]),
+        gte(bookings.startAt, new Date()),
+      ),
+    );
+
+  if (activeCount.total >= settings.queue_rules.maxActiveBookingPerPhone) {
+    throw ApiError.conflict(
+      "BOOKING_LIMIT",
+      `Maksimal ${settings.queue_rules.maxActiveBookingPerPhone} booking aktif per nomor telepon.`,
+    );
+  }
 }
 
 export async function createBooking(
@@ -112,25 +143,7 @@ export async function createBooking(
     );
   }
 
-  const settings = await getSettings();
-  const [activeCount] = await db
-    .select({ total: count() })
-    .from(bookings)
-    .innerJoin(customers, eq(bookings.customerId, customers.id))
-    .where(
-      and(
-        eq(customers.phone, customer.phone),
-        inArray(bookings.status, [...ACTIVE_BOOKING_STATUSES]),
-        gte(bookings.startAt, new Date()),
-      ),
-    );
-
-  if (activeCount.total >= settings.queue_rules.maxActiveBookingPerPhone) {
-    throw ApiError.conflict(
-      "BOOKING_LIMIT",
-      `Maksimal ${settings.queue_rules.maxActiveBookingPerPhone} booking aktif per nomor telepon.`,
-    );
-  }
+  await assertBookingLimit(customer.phone);
 
   const endAt = addMinutes(startAt, service.durationMinutes);
   const year = Number(date.slice(0, 4));
@@ -182,6 +195,264 @@ export async function createBooking(
   });
 
   return getBookingOrThrow(booking.bookingCode);
+}
+
+/**
+ * Guest booking (v1.0): creates the booking and its queue in one transaction.
+ * The queue is created immediately because guests have no login/check-in step,
+ * so the customer receives a queue number right away.
+ */
+export async function createGuestBooking(input: GuestBookingCreateInput) {
+  const startAt = jakartaDateTime(input.visitDate, input.timeSlot);
+  if (Number.isNaN(startAt.getTime()) || startAt.getTime() <= Date.now()) {
+    throw ApiError.badRequest("Jadwal booking harus di masa depan.");
+  }
+
+  const [service] = input.serviceId
+    ? await db
+        .select()
+        .from(services)
+        .where(and(eq(services.id, input.serviceId), eq(services.isActive, true)))
+        .limit(1)
+    : await db
+        .select()
+        .from(services)
+        .where(eq(services.isActive, true))
+        .orderBy(services.sortOrder, services.name)
+        .limit(1);
+
+  if (!service) throw ApiError.notFound("Layanan tidak ditemukan atau tidak aktif.");
+
+  const candidateBarbers = await db
+    .select()
+    .from(barbers)
+    .where(
+      input.barberId
+        ? and(eq(barbers.id, input.barberId), eq(barbers.isActive, true))
+        : eq(barbers.isActive, true),
+    )
+    .orderBy(barbers.chairNumber, barbers.name);
+
+  if (candidateBarbers.length === 0) {
+    throw ApiError.notFound("Barber tidak ditemukan atau tidak aktif.");
+  }
+
+  // Pick the first active barber that actually has the requested slot.
+  let barber: (typeof candidateBarbers)[number] | undefined;
+  for (const candidate of candidateBarbers) {
+    const slots = await listSlots({
+      date: input.visitDate,
+      barberId: candidate.id,
+      serviceId: service.id,
+    });
+
+    if (slots.some((slot) => new Date(slot.startAt).getTime() === startAt.getTime())) {
+      barber = candidate;
+      break;
+    }
+  }
+
+  if (!barber) {
+    throw ApiError.conflict(
+      "SLOT_CONFLICT",
+      "Slot tersebut tidak tersedia. Silakan pilih jam lain.",
+    );
+  }
+
+  const customer = await findOrCreateCustomerByPhone({
+    name: input.customerName,
+    phone: input.phone,
+    hairNotes: input.notes ?? null,
+  });
+
+  await assertBookingLimit(customer.phone);
+
+  const endAt = addMinutes(startAt, service.durationMinutes);
+  const year = Number(input.visitDate.slice(0, 4));
+  const trackingCode = randomTrackingCode();
+
+  const booking = await db.transaction(async (tx) => {
+    const bookingNumber = await nextCounter(tx, "BOOKING_YEARLY", String(year));
+    const bookingCode = formatBookingCode(year, bookingNumber);
+    const queueNumber = await nextCounter(tx, "QUEUE_DAILY", input.visitDate);
+    const queueCode = formatQueueCode(queueNumber);
+
+    const [createdBooking] = await tx
+      .insert(bookings)
+      .values({
+        bookingCode,
+        customerId: customer.id,
+        barberId: barber.id,
+        serviceId: service.id,
+        serviceName: service.name,
+        durationMinutes: service.durationMinutes,
+        price: service.price,
+        startAt,
+        endAt,
+        // A guest gets a queue immediately, so the booking is checked in.
+        status: "CHECK_IN",
+        confirmedAt: new Date(),
+        notes: input.notes ?? customer.hairNotes ?? null,
+      })
+      .returning();
+
+    const [createdQueue] = await tx
+      .insert(queues)
+      .values({
+        queueDate: input.visitDate,
+        queueNumber,
+        queueCode,
+        trackingCode,
+        source: "BOOKING",
+        bookingId: createdBooking.id,
+        customerId: customer.id,
+        barberId: barber.id,
+        serviceId: service.id,
+        serviceName: service.name,
+        durationMinutes: service.durationMinutes,
+        price: service.price,
+        status: "MENUNGGU",
+        checkedInAt: new Date(),
+        notes: createdBooking.notes,
+      })
+      .returning();
+
+    await createNotification(tx, {
+      customerId: customer.id,
+      bookingId: createdBooking.id,
+      queueId: createdQueue.id,
+      type: "INFO",
+      title: "Booking & Nomor Antrean Dibuat",
+      message: `Nomor antrean Anda ${queueCode} untuk ${service.name} pada ${formatJakartaDateTime(
+        startAt,
+      )} WIB. Simpan kode booking ${bookingCode} dan kode tracking untuk membatalkan.`,
+    });
+
+    await writeAudit(tx, {
+      actorType: "CUSTOMER",
+      actorId: customer.id,
+      actorName: customer.name,
+      category: "BOOKING",
+      action: "CREATE_GUEST",
+      entityType: "booking",
+      entityId: createdBooking.id,
+      description: `Membuat booking guest ${bookingCode} dan antrean ${queueCode}.`,
+      newValues: { status: "MENUNGGU", bookingCode, queueCode },
+    });
+
+    return createdBooking;
+  });
+
+  const created = await getBookingOrThrow(booking.bookingCode);
+  const position = created.queue
+    ? await getQueuePositionAndEstimate(created.queue)
+    : { position: 0, total: 0, estimatedWaitMinutes: 0 };
+
+  return toBookingDto(created, position);
+}
+
+/**
+ * Authorizes a booking detail request by customer session, admin session, or
+ * the guest tracking code. Always returns the canonical booking DTO.
+ */
+export async function getBookingDetail(
+  code: string,
+  options: {
+    session?: SessionPayload | null;
+    trackingCode?: string | null;
+  } = {},
+) {
+  const booking = await getBookingOrThrow(code);
+  const isOwner =
+    options.session?.kind === "CUSTOMER" && options.session.sub === booking.customerId;
+  const isAdmin = options.session?.kind === "PROFILE";
+  const trackingMatches =
+    Boolean(options.trackingCode) &&
+    booking.queue?.trackingCode === options.trackingCode;
+
+  if (!isOwner && !isAdmin && !trackingMatches) {
+    throw ApiError.notFound("Booking tidak ditemukan.");
+  }
+
+  const position = booking.queue
+    ? await getQueuePositionAndEstimate(booking.queue)
+    : { position: 0, total: 0, estimatedWaitMinutes: 0 };
+
+  return toBookingDto(booking, position);
+}
+
+export async function cancelGuestBooking(
+  code: string,
+  trackingCode: string,
+  reason: string | undefined,
+) {
+  const booking = await getBookingOrThrow(code);
+
+  if (!booking.queue || booking.queue.trackingCode !== trackingCode) {
+    throw ApiError.notFound("Booking tidak ditemukan.");
+  }
+
+  if (!(ACTIVE_BOOKING_STATUSES as readonly string[]).includes(booking.status)) {
+    throw ApiError.conflict("INVALID_STATUS", "Booking ini tidak dapat dibatalkan.");
+  }
+
+  const settings = await getSettings();
+  const deadline = addMinutes(
+    booking.startAt,
+    -settings.queue_rules.cancellationDeadlineMinutes,
+  );
+  if (Date.now() > deadline.getTime()) {
+    throw ApiError.conflict(
+      "CANCELLATION_DEADLINE",
+      `Pembatalan hanya dapat dilakukan maksimal ${settings.queue_rules.cancellationDeadlineMinutes} menit sebelum jadwal.`,
+    );
+  }
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(bookings)
+      .set({
+        status: "DIBATALKAN",
+        cancelledAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(bookings.id, booking.id));
+
+    await tx
+      .update(queues)
+      .set({
+        status: "DIBATALKAN",
+        cancelledAt: new Date(),
+        notes: reason ?? booking.queue?.notes ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(queues.id, booking.queue!.id));
+
+    await createNotification(tx, {
+      customerId: booking.customerId,
+      bookingId: booking.id,
+      queueId: booking.queue!.id,
+      type: "CANCELLED",
+      title: "Booking Dibatalkan",
+      message: `Booking ${booking.bookingCode} telah dibatalkan${reason ? `: ${reason}` : "."}`,
+    });
+
+    await writeAudit(tx, {
+      actorType: "CUSTOMER",
+      actorId: booking.customerId,
+      actorName: booking.customer.name,
+      category: "BOOKING",
+      action: "CANCEL_GUEST",
+      entityType: "booking",
+      entityId: booking.id,
+      description: `Membatalkan booking guest ${booking.bookingCode}.`,
+      oldValues: { status: booking.status },
+      newValues: { status: "DIBATALKAN", reason: reason ?? null },
+    });
+  });
+
+  const updated = await getBookingOrThrow(code);
+  return toBookingDto(updated, { position: 0, total: 0, estimatedWaitMinutes: 0 });
 }
 
 export async function getBookingByCode(code: string, customerId?: string) {

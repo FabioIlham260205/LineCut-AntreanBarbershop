@@ -20,7 +20,6 @@ import {
   bookings,
   counters,
   customers,
-  notifications as notificationsTable,
   queues,
   services,
   type Queue,
@@ -36,6 +35,7 @@ import { ApiError } from "@/lib/errors";
 import { createNotification } from "@/lib/notifications";
 import type { Pagination } from "@/lib/pagination";
 import { paginated } from "@/lib/pagination";
+import { toQueueTrackDto } from "@/lib/serializers";
 import { getSettings } from "@/lib/settings";
 import {
   ACTIVE_QUEUE_STATUSES,
@@ -69,7 +69,7 @@ async function getQueueOrThrow(id: string) {
 }
 
 async function getQueueByCode(code: string) {
-  const queue = await db.query.queues.findFirst({
+  let queue = await db.query.queues.findFirst({
     where: or(eq(queues.queueCode, code), eq(queues.trackingCode, code)),
     with: {
       customer: { columns: { passwordHash: false } },
@@ -80,6 +80,28 @@ async function getQueueByCode(code: string) {
     // Queue codes repeat every day; prefer the most recent one.
     orderBy: [desc(queues.queueDate)],
   });
+
+  // The customer UI uses the booking code (LC-...) everywhere, so allow it as
+  // a tracking key in addition to queueCode/trackingCode.
+  if (!queue) {
+    const [booking] = await db
+      .select({ id: bookings.id })
+      .from(bookings)
+      .where(eq(bookings.bookingCode, code))
+      .limit(1);
+
+    if (booking) {
+      queue = await db.query.queues.findFirst({
+        where: eq(queues.bookingId, booking.id),
+        with: {
+          customer: { columns: { passwordHash: false } },
+          barber: true,
+          service: true,
+          booking: true,
+        },
+      });
+    }
+  }
 
   if (!queue) throw ApiError.notFound("Antrean tidak ditemukan.");
   return queue;
@@ -131,56 +153,14 @@ export async function getQueuePositionAndEstimate(queue: Queue) {
   };
 }
 
-function publicQueueView(
-  queue: QueueWithRelations,
-  position: { position: number; total: number; estimatedWaitMinutes: number },
-) {
-  return {
-    queueCode: queue.queueCode,
-    trackingCode: queue.trackingCode,
-    status: queue.status,
-    queueDate: queue.queueDate,
-    source: queue.source,
-    serviceName: queue.serviceName,
-    barberName: queue.barber?.name ?? null,
-    chairNumber: queue.barber?.chairNumber ?? null,
-    position: position.position,
-    total: position.total,
-    estimatedWaitMinutes: position.estimatedWaitMinutes,
-    calledAt: queue.calledAt,
-    updatedAt: queue.updatedAt,
-  };
-}
-
 export async function trackQueue(code: string, session: SessionPayload | null) {
   const queue = await getQueueByCode(code);
   const position = await getQueuePositionAndEstimate(queue);
-  const isOwner =
-    session?.kind === "CUSTOMER" && session.sub === queue.customerId;
   const isAdmin = session?.kind === "PROFILE";
 
-  if (!isOwner && !isAdmin) {
-    return { queue: publicQueueView(queue, position), canManage: false };
-  }
-
-  const notifications =
-    isOwner || isAdmin
-      ? await db
-          .select()
-          .from(notificationsTable)
-          .where(eq(notificationsTable.queueId, queue.id))
-          .orderBy(desc(notificationsTable.createdAt))
-          .limit(10)
-      : [];
-
-  return {
-    queue: {
-      ...queue,
-      position,
-      notifications,
-    },
-    canManage: isAdmin,
-  };
+  // Never expose trackingCode here: it is the guest credential and is only
+  // returned once, when the booking is created.
+  return toQueueTrackDto(queue, position, isAdmin);
 }
 
 export async function createWalkIn(
@@ -370,6 +350,8 @@ export async function getLivePreview() {
       (total, row) => total + row.durationMinutes + settings.queue_rules.slotGapMinutes,
       0,
     ),
+    nowServing: serving[0]?.queueCode ?? null,
+    updatedAt: new Date().toISOString(),
     serving,
   };
 }
