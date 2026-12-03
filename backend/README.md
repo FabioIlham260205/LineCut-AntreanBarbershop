@@ -14,9 +14,13 @@ REST API LineCut Barbershop — Next.js App Router, TypeScript, Drizzle ORM, Pos
 
 ## Setup
 
+Install dependency dari **root repo** (npm workspaces), lalu masuk ke backend:
+
 ```bash
-cd backend
+# dari root repo
 npm install
+
+cd backend
 # macOS/Linux
 cp .env.example .env.local
 # Windows PowerShell
@@ -91,10 +95,12 @@ Jangan edit database production secara manual. Perubahan skema harus lewat `driz
 ## Aturan penting
 
 - Zona waktu operasional `Asia/Jakarta`; timestamp disimpan dalam UTC.
-- Antrean dibuat saat check-in booking atau saat walk-in, bukan saat booking dibuat.
+- Antrean dibuat saat check-in booking atau saat walk-in. Khusus **guest booking (v1.0)**, booking dan antrean dibuat sekaligus (auto check-in) agar customer langsung menerima nomor antrean.
 - Nomor antrean harian: `A-001`, `A-002`, dst.
+- `trackingCode` (mis. `TRK-ABCDEF123456`) dikembalikan sekali saat booking guest dibuat dan menjadi kredensial untuk detail/pembatalan. Jangan pernah mengembalikannya di endpoint tracking publik.
 - Kode booking: `LC-2026-084`.
-- Booking baru berstatus `MENUNGGU_KONFIRMASI`; admin mengonfirmasi menjadi `TERKONFIRMASI`.
+- Booking login (v1.1) berstatus `MENUNGGU_KONFIRMASI`; admin mengonfirmasi menjadi `TERKONFIRMASI`.
+- Booking guest (v1.0) langsung berstatus `CHECK_IN` dan membuat antrean `MENUNGGU`.
 - Status antrean: `MENUNGGU → DIPANGGIL → DILAYANI → SELESAI`, plus `DIBATALKAN`/`NO_SHOW`.
 - `DIPANGGIL` otomatis menjadi `NO_SHOW` setelah 10 menit jika cron dijalankan.
 - Satu barber hanya boleh punya satu antrean `DILAYANI`.
@@ -115,6 +121,9 @@ Jangan edit database production secara manual. Perubahan skema harus lewat `driz
 | GET | `/api/slots?date=&barberId=&serviceId=` |
 | GET | `/api/queues/live` |
 | GET | `/api/queues/track/:code` |
+| POST | `/api/bookings/guest` |
+| GET | `/api/bookings/:code?trackingCode=` |
+| POST | `/api/bookings/:code/cancel` |
 | POST | `/api/auth/customer/register` |
 | POST | `/api/auth/customer/login` |
 | POST | `/api/auth/customer/forgot-password` |
@@ -130,9 +139,9 @@ Jangan edit database production secara manual. Perubahan skema harus lewat `driz
 | GET | `/api/customer/dashboard` |
 | GET/PATCH | `/api/customer/profile` |
 | POST | `/api/customer/change-password` |
-| GET/POST | `/api/bookings` |
-| GET | `/api/bookings/:code` |
-| POST | `/api/bookings/:code/cancel` |
+| GET/POST | `/api/bookings` (login, v1.1) |
+| GET | `/api/bookings/:code` (guest: `?trackingCode=`) |
+| POST | `/api/bookings/:code/cancel` (guest: `{ trackingCode }`) |
 | POST | `/api/queues/walk-in` |
 | POST | `/api/queues/:id/cancel` |
 | GET | `/api/notifications` |
@@ -220,6 +229,7 @@ Error:
 - Frontend Vite dev berjalan di `http://localhost:5173`; arahkan proxy `/api` ke `http://localhost:3001`.
 - Isi `FRONTEND_ORIGIN="http://localhost:5173"` di `.env.local`. Browser tetap mengirim `Origin` pada POST meski lewat proxy, jadi origin yang tidak terdaftar akan ditolak `403 ORIGIN_NOT_ALLOWED`.
 - Kontrak API lengkap (endpoint, payload, enum, error): [`docs/api/contract.md`](../docs/api/contract.md).
+- Kontrak tipe bersama: `packages/shared` (`@linecut/shared`). Jalankan `npm run test` di `backend/` untuk contract test.
 - Frontend sebaiknya memakai rewrite `/api/*` ke backend agar cookie sesi same-origin.
 - Jika domain berbeda, set `COOKIE_SAMESITE=none`, gunakan HTTPS, dan isi `FRONTEND_ORIGIN`.
 - Realtime SSE belum tersedia. Tracking customer dan admin queue memakai polling 5–10 detik.

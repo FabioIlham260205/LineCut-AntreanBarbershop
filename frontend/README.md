@@ -13,14 +13,18 @@ di struktur yang sama.
 
 ## Menjalankan
 
+Install dependency dari **root repo** (npm workspaces), lalu jalankan frontend:
+
 ```bash
-cd frontend
+# dari root repo
 npm install
+
+cd frontend
 cp .env.example .env.local   # Windows: copy .env.example .env.local
 npm run dev
 ```
 
-Buka `http://localhost:5173`.
+Buka `http://localhost:5173`. Atau dari root: `npm run dev:frontend`.
 
 Secara default `.env.example` memakai mode mock (`VITE_USE_MOCK=true`), jadi frontend bisa
 dicoba tanpa backend. Mock akan di-reset setiap halaman di-reload.
@@ -38,7 +42,7 @@ dicoba tanpa backend. Mock akan di-reset setiap halaman di-reload.
 | Variabel | Default | Keterangan |
 |---|---|---|
 | `VITE_API_BASE_URL` | `/api` | Base URL API yang dipanggil browser. |
-| `VITE_API_PROXY_TARGET` | `http://localhost:3000` | Target proxy `/api` saat `npm run dev`. |
+| `VITE_API_PROXY_TARGET` | `http://localhost:3001` | Target proxy `/api` saat `npm run dev`. |
 | `VITE_USE_MOCK` | `true` di `.env.example` | `true` = MSW, `false` = backend sungguhan. |
 | `VITE_QUEUE_POLL_INTERVAL` | `15000` | Interval polling antrean (ms). |
 
@@ -90,7 +94,7 @@ src/
 │   ├── date.ts             # format & slot Asia/Jakarta
 │   └── storage.ts          # kode booking terakhir
 ├── mocks/                  # MSW handlers + data
-├── types/
+├── types/                  # re-export DTO dari @linecut/shared
 ├── App.tsx
 ├── index.css               # reset + design token
 └── main.tsx
@@ -103,16 +107,16 @@ dan sejenisnya disiapkan untuk bagian Tio. Jangan diisi dari branch customer.
 
 Lihat [`../docs/api/customer-booking-queue.md`](../docs/api/customer-booking-queue.md).
 
-Ringkas:
+Ringkas (kontrak v1.0, guest booking):
 
-- `POST /api/bookings`
-- `GET /api/bookings/:code`
-- `POST /api/bookings/:code/cancel`
-- `GET /api/queue/:code`
-- `GET /api/queue/today`
+- `POST /api/bookings/guest`
+- `GET /api/bookings/:code?trackingCode=`
+- `POST /api/bookings/:code/cancel` dengan `{ trackingCode }`
+- `GET /api/queues/track/:code` (boleh `bookingCode`, `queueCode`, atau `trackingCode`)
+- `GET /api/queues/live`
 
-Mock MSW memakai kontrak yang sama, jadi ketika backend siap cukup set
-`VITE_USE_MOCK=false`.
+Semua tipe/enum/path berasal dari `@linecut/shared` (`packages/shared`). Mock MSW
+memakai kontrak yang sama, jadi ketika backend siap cukup set `VITE_USE_MOCK=false`.
 
 ## PWA
 
@@ -128,6 +132,8 @@ Untuk mencoba install PWA, jalankan `npm run build && npm run preview`, lalu buk
 
 - Semua format tanggal/jam memakai zona `Asia/Jakarta`.
 - Kode booking disimpan di `localStorage` (`linecut:lastBookingCode`).
+- `trackingCode` disimpan per kode booking di `localStorage` (`linecut:trackingCodes`). Kode ini wajib untuk membuka detail dan membatalkan booking guest.
+- Nama status mengikuti backend: booking `MENUNGGU_KONFIRMASI`/`TERKONFIRMASI`/`CHECK_IN`/`SELESAI`/`DIBATALKAN`/`NO_SHOW`, antrean `MENUNGGU`/`DIPANGGIL`/`DILAYANI`/`SELESAI`/`DIBATALKAN`/`NO_SHOW`.
 - Pembatalan hanya muncul saat status `WAITING`.
-- Polling berhenti otomatis saat status final (`COMPLETED`, `CANCELLED`, `NO_SHOW`).
+- Polling berhenti otomatis saat status final (`SELESAI`, `DIBATALKAN`, `NO_SHOW`).
 - Mock hanya untuk development; build produksi tetap memakai backend asli.

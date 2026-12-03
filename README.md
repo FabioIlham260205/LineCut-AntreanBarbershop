@@ -42,8 +42,9 @@ LineCut/
 │   │   └── db.js                     # Koneksi database Neon
 │   └── .env.example                  # Contoh konfigurasi environment
 │
-├── database/                         # Bagas
-│   └── schema.sql                    # Struktur tabel database
+├── packages/
+│   └── shared/                       # Kontrak API bersama (Bagas)
+│       └── src/                      # enum, DTO, schema, path endpoint
 │
 ├── docs/                             # Semua anggota
 │   ├── ui-ux/                        # Fabio
@@ -74,6 +75,15 @@ LineCut/
 
 ## Menjalankan Frontend
 
+Dari root repo (npm workspaces):
+
+```bash
+npm install
+npm run dev:frontend
+```
+
+Atau manual:
+
 ```bash
 cd frontend
 npm install
@@ -87,9 +97,14 @@ tanpa backend. Gunakan kode demo `LC-DEMO1` untuk mencoba halaman cek antrean.
 Dokumentasi terkait:
 
 - [`frontend/README.md`](frontend/README.md) — setup, script, route, dan struktur.
+- [`backend/README.md`](backend/README.md) — setup API, database, dan endpoint.
 - [`docs/ui-ux/customer-flow.md`](docs/ui-ux/customer-flow.md) — alur UI/UX customer.
-- [`docs/api/customer-booking-queue.md`](docs/api/customer-booking-queue.md) — kontrak API booking & antrean.
+- [`docs/api/contract.md`](docs/api/contract.md) — **kontrak API resmi v1.0 (FINAL)**.
+- [`docs/api/CHANGELOG.md`](docs/api/CHANGELOG.md) — riwayat perubahan kontrak.
 - [`docs/testing/frontend-customer.md`](docs/testing/frontend-customer.md) — skenario pengujian.
+
+Kontrak tipe (enum, DTO, schema, path) berada di [`packages/shared`](packages/shared) dan
+dipakai oleh frontend maupun backend.
 
 ## Keterangan
 

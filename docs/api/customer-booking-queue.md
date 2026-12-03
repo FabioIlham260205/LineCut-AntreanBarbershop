@@ -1,6 +1,7 @@
 # Kontrak API Customer — Booking & Antrean
 
-Status: **usulan frontend**, perlu dikonfirmasi Bagas (backend) sebelum implementasi final.
+> **DEPRECATED.** Dokumen ini adalah usulan awal frontend dan **tidak berlaku**.
+> Acuan resmi: [`contract.md`](./contract.md) dan `packages/shared` (`@linecut/shared`).
 
 Base URL: `/api`. Semua request/response JSON. Tanggal memakai format `YYYY-MM-DD`, jam
 `HH:mm`, dan waktu server sebaiknya ISO 8601.

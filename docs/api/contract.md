@@ -3,14 +3,25 @@
 Dokumen ini adalah acuan integrasi **frontend React + Vite** ke **backend Next.js** LineCut.
 Kalau ada perbedaan dengan PRD lama, **dokumen ini dan kode di `backend/` yang berlaku**.
 
-> Catatan: `docs/api/customer-booking-queue.md` adalah usulan awal frontend dan belum
-> sesuai implementasi (envelope error, field booking, nama status, dan path antrean).
-> Gunakan dokumen ini sebagai acuan.
+> Status: **FINAL v1.0** (berlaku 4 Desember 2026).
+> `docs/api/customer-booking-queue.md` sudah **DEPRECATED** — jangan dipakai lagi.
+> Kontrak tipe yang dipakai kode ada di `packages/shared` (`@linecut/shared`).
 
-- Versi: 1.0
-- Terakhir diperbarui: 2 Desember 2026
+- Versi: 1.0 (FINAL)
+- Terakhir diperbarui: 4 Desember 2026
 - Pemilik: Bagas (backend & database)
 - Base path: `/api`
+
+### Keputusan kontrak v1.0
+
+| # | Keputusan |
+| --- | --- |
+| 1 | Alur customer aktif: **guest booking** (tanpa login). |
+| 2 | Login customer: **v1.1 (rencana)**, additive, tidak mengubah DTO. |
+| 3 | `BookingStatus` dan `QueueStatus` adalah **dua enum terpisah**. |
+| 4 | `trackingCode` dikembalikan sekali saat booking dibuat dan menjadi kredensial guest. |
+| 5 | Semua sukses memakai `{ data }` / `{ data, meta }`; error memakai `{ error: { code, message, details } }`. |
+| 6 | Guest booking langsung membuat booking + antrean (auto check-in). |
 
 ---
 
@@ -230,6 +241,9 @@ Endpoint berpaginasi:
 | GET | `/api/slots?date=&barberId=&serviceId=` | Slot tersedia |
 | GET | `/api/queues/live` | Ringkasan antrean hari ini |
 | GET | `/api/queues/track/:code` | Tracking antrean |
+| POST | `/api/bookings/guest` | Buat booking guest + antrean (v1.0) |
+| GET | `/api/bookings/:code?trackingCode=` | Detail booking guest |
+| POST | `/api/bookings/:code/cancel` | Batalkan booking guest (`trackingCode`) |
 
 `GET /api/services`:
 
@@ -325,6 +339,8 @@ Endpoint berpaginasi:
     "inServiceCount": 2,
     "nextNumber": "A-008",
     "estimatedWaitMinutes": 90,
+    "nowServing": "A-005",
+    "updatedAt": "2026-12-02T04:31:00.000Z",
     "serving": [
       {
         "queueCode": "A-005",
@@ -340,7 +356,77 @@ Endpoint berpaginasi:
 
 ---
 
-## 6. Endpoint customer (login)
+## 5.1 Alur guest booking (v1.0, aktif)
+
+Frontend customer memakai alur ini tanpa login.
+
+```http
+POST /api/bookings/guest
+Content-Type: application/json
+
+{
+  "customerName": "Budi",
+  "phone": "081234567890",
+  "visitDate": "2026-12-05",
+  "timeSlot": "10:00"
+}
+```
+
+Aturan:
+
+- `serviceId` dan `barberId` opsional. Backend memilih layanan aktif pertama dan barber aktif pertama yang memiliki slot tersebut.
+- Nomor HP menjadi identitas customer (unik). Guest disimpan dengan `isRegistered = false`.
+- Booking dan antrean dibuat dalam **satu transaksi**. Antrean langsung berstatus `MENUNGGU` (auto check-in) karena guest tidak melalui langkah check-in.
+- Maksimal booking aktif per nomor HP mengikuti `queue_rules.maxActiveBookingPerPhone`.
+- Respons `201` mengembalikan `trackingCode`. Simpan di localStorage; kode ini wajib untuk detail dan pembatalan.
+
+Contoh respons `201`:
+
+```json
+{
+  "data": {
+    "code": "LC-2026-001",
+    "trackingCode": "TRK-ABCDEF123456",
+    "status": "MENUNGGU",
+    "bookingStatus": "CHECK_IN",
+    "queueCode": "A-001",
+    "queueNumber": 1,
+    "position": 1,
+    "total": 3,
+    "estimatedWaitMinutes": 40,
+    "customerName": "Budi",
+    "phone": "081234567890",
+    "visitDate": "2026-12-05",
+    "timeSlot": "10:00",
+    "serviceName": "Potong Rambut",
+    "barberName": "Andi",
+    "createdAt": "2026-12-04T04:00:00.000Z",
+    "updatedAt": "2026-12-04T04:00:00.000Z"
+  }
+}
+```
+
+Detail dan pembatalan:
+
+```http
+GET /api/bookings/LC-2026-001?trackingCode=TRK-ABCDEF123456
+```
+
+```http
+POST /api/bookings/LC-2026-001/cancel
+Content-Type: application/json
+
+{ "trackingCode": "TRK-ABCDEF123456", "reason": "Berubah rencana" }
+```
+
+- Tanpa `trackingCode` yang cocok → `404 NOT_FOUND` (tidak membocorkan keberadaan booking).
+- `trackingCode` **tidak pernah** dikembalikan oleh endpoint tracking publik.
+- Pembatalan mengikuti `cancellationDeadlineMinutes`.
+- Saat login customer aktif (v1.1), endpoint cancel yang sama juga menerima sesi pemilik; `trackingCode` menjadi opsional.
+
+---
+
+## 6. Endpoint customer (login) — v1.1 (rencana)
 
 | Method | Path | Fungsi |
 | --- | --- | --- |
@@ -358,7 +444,10 @@ Endpoint berpaginasi:
 | PATCH | `/api/notifications/:id/read` | Tandai sudah dibaca |
 | GET | `/api/history?from=&to=&status=&type=` | Riwayat booking + antrean |
 
-### Buat booking
+### Buat booking (login, v1.1 — belum aktif)
+
+> Untuk v1.0 gunakan `POST /api/bookings/guest` (lihat bagian 5.1). Endpoint di bawah
+> disiapkan untuk alur login customer dan tidak dipakai frontend saat ini.
 
 ```http
 POST /api/bookings
@@ -434,52 +523,35 @@ Content-Type: application/json
 
 `GET /api/queues/track/:code`
 
-`:code` boleh **`queueCode`** (`A-001`) atau **`trackingCode`**. Belum mendukung `bookingCode`.
+`:code` boleh **`queueCode`** (`A-001`), **`trackingCode`** (`TRK-...`), atau **`bookingCode`** (`LC-2026-001`).
 
-Respons publik:
+Respons (satu bentuk untuk semua pemanggil; `canManage` hanya `true` untuk admin):
 
 ```json
 {
   "data": {
-    "queue": {
-      "queueCode": "A-001",
-      "trackingCode": "8f14e45fceea167a5a36dedd4bea2543",
-      "status": "MENUNGGU",
-      "queueDate": "2026-12-02",
-      "source": "BOOKING",
-      "serviceName": "Potong Rambut",
-      "barberName": "Andi",
-      "chairNumber": 1,
-      "position": 2,
-      "total": 5,
-      "estimatedWaitMinutes": 40,
-      "calledAt": null,
-      "updatedAt": "2026-12-02T04:10:00.000Z"
-    },
+    "bookingCode": "LC-2026-001",
+    "queueCode": "A-001",
+    "queueNumber": 1,
+    "status": "MENUNGGU",
+    "queueDate": "2026-12-02",
+    "source": "BOOKING",
+    "serviceName": "Potong Rambut",
+    "barberName": "Andi",
+    "chairNumber": 1,
+    "position": 2,
+    "total": 5,
+    "estimatedWaitMinutes": 40,
+    "calledAt": null,
+    "updatedAt": "2026-12-02T04:10:00.000Z",
     "canManage": false
   }
 }
 ```
 
-Respons pemilik antrean / admin memakai bentuk berbeda:
-
-```json
-{
-  "data": {
-    "queue": {
-      "id": "uuid",
-      "queueCode": "A-001",
-      "trackingCode": "8f14e45fceea167a5a36dedd4bea2543",
-      "status": "MENUNGGU",
-      "position": { "position": 2, "total": 5, "estimatedWaitMinutes": 40 },
-      "notifications": []
-    },
-    "canManage": false
-  }
-}
-```
-
-Frontend sebaiknya menormalkan kedua bentuk ini di satu adapter.
+- `trackingCode` **tidak pernah** disertakan di respons ini.
+- `bookingCode` bernilai `null` untuk antrean walk-in.
+- Field di atas sama persis dengan `queueTrackDtoSchema` di `@linecut/shared`.
 
 ### Dashboard customer
 
@@ -1005,6 +1077,9 @@ Setiap baris adalah audit log:
 ---
 
 ## 10. Enum
+
+> BookingStatus dan QueueStatus adalah **dua enum yang berbeda**. Jangan memakai satu
+> enum untuk keduanya. Sumber kode: `packages/shared/src/enums.ts`.
 
 ### Role
 
