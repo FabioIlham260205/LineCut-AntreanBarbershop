@@ -1,6 +1,10 @@
-import { getPaginated } from "@/lib/api/client";
+import { api, getPaginated } from "@/lib/api/client";
 import { endpoints } from "@/lib/api/endpoints";
-import type { AdminNotificationRow, NotificationStatus } from "@/types/notification";
+import type {
+  AdminNotificationRow,
+  AppNotification,
+  NotificationStatus,
+} from "@/types/notification";
 import type { PaginatedList } from "@/types/pagination";
 
 export interface AdminNotificationQuery {
@@ -37,4 +41,11 @@ export function listAdminNotifications(
       search: query.search,
     })}`,
   );
+}
+
+export async function resendNotification(id: string): Promise<AppNotification> {
+  const response = await api.post<AppNotification>(
+    endpoints.admin.resendNotification(id),
+  );
+  return response.data;
 }

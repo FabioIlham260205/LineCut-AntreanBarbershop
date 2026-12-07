@@ -3,11 +3,13 @@ import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import type { BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Pagination } from "@/components/ui/Pagination";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { DataTable } from "@/components/ui/Table";
 import { Tabs } from "@/components/ui/Tabs";
 import { getErrorMessage } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth";
 import { formatDateTimeId } from "@/lib/date";
 import type {
   AdminNotificationRow,
@@ -19,6 +21,7 @@ import {
   NOTIFICATION_TYPE_LABELS,
 } from "@/types/notification";
 import { useAdminNotifications } from "../hooks/useNotifications";
+import { useResendNotification } from "../hooks/useNotifications";
 import styles from "./AdminNotificationsPage.module.css";
 
 const PAGE_SIZE = 10;
@@ -58,10 +61,16 @@ function describeTiming(row: AdminNotificationRow): string {
 }
 
 export default function AdminNotificationsPage() {
+  const { role } = useAuth();
+  const readOnly = role === "STAFF";
+
   const [status, setStatus] = useState<StatusFilter>("ALL");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pendingResend, setPendingResend] = useState<AdminNotificationRow | null>(null);
   const deferredSearch = useDeferredValue(search);
+
+  const resend = useResendNotification();
 
   const query = useAdminNotifications({
     page,
@@ -131,6 +140,25 @@ export default function AdminNotificationsPage() {
         </div>
       ),
     },
+    ...(readOnly
+      ? []
+      : [
+          {
+            key: "actions",
+            header: "",
+            align: "right" as const,
+            width: "8rem",
+            render: (row: AdminNotificationRow) => (
+              <button
+                type="button"
+                className={styles.resendAction}
+                onClick={() => setPendingResend(row)}
+              >
+                Kirim ulang
+              </button>
+            ),
+          },
+        ]),
   ];
 
   const hasFilter = status !== "ALL" || search.trim() !== "";
@@ -211,6 +239,26 @@ export default function AdminNotificationsPage() {
           />
         ) : null}
       </section>
+
+      <ConfirmDialog
+        open={pendingResend !== null}
+        title="Kirim ulang notifikasi?"
+        description={
+          pendingResend
+            ? `Notifikasi "${pendingResend.notification.title}" untuk ${pendingResend.customerName} akan dikirim ulang ke pelanggan.`
+            : ""
+        }
+        confirmLabel="Kirim ulang"
+        tone="primary"
+        isLoading={resend.isPending}
+        onConfirm={() => {
+          if (!pendingResend) return;
+          resend.mutate(pendingResend.notification.id, {
+            onSuccess: () => setPendingResend(null),
+          });
+        }}
+        onClose={() => setPendingResend(null)}
+      />
     </div>
   );
 }

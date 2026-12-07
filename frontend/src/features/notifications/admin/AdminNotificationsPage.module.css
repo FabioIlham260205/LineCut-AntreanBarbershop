@@ -79,6 +79,28 @@
   font-size: 0.72rem;
 }
 
+.resendAction {
+  padding: 0.3rem 0.55rem;
+  color: var(--gold-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.resendAction:hover {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.resendAction:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .pagination {
   margin-top: 0.35rem;
 }
