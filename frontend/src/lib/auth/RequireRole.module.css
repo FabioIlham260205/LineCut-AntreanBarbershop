@@ -1,0 +1,9 @@
+.loading {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  color: var(--ink-muted);
+  background: var(--cream);
+}
