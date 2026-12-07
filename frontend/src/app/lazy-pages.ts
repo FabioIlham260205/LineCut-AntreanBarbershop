@@ -13,3 +13,6 @@ export const BarberStaffPage = lazy(() => import("@/features/staff/BarberStaffPa
 export const AdminNotificationsPage = lazy(
   () => import("@/features/notifications/admin/AdminNotificationsPage"),
 );
+export const CustomerNotificationsPage = lazy(
+  () => import("@/features/notifications/customer/CustomerNotificationsPage"),
+);

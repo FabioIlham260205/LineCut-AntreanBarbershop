@@ -9,6 +9,7 @@ import {
   BookingDetailPage,
   BookingPage,
   CustomerDashboard,
+  CustomerNotificationsPage,
   LandingPage,
   QueuePage,
 } from "@/app/lazy-pages";
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
       { path: "queue", element: <QueuePage /> },
       { path: "queue/:code", element: <QueuePage /> },
       { path: "my", element: <CustomerDashboard /> },
+      { path: "my/notifications", element: <CustomerNotificationsPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

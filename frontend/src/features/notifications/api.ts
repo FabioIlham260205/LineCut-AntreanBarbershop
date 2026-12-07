@@ -49,3 +49,28 @@ export async function resendNotification(id: string): Promise<AppNotification> {
   );
   return response.data;
 }
+
+export interface CustomerNotificationQuery {
+  page: number;
+  pageSize: number;
+  unreadOnly?: boolean;
+}
+
+export function listCustomerNotifications(
+  query: CustomerNotificationQuery,
+): Promise<PaginatedList<AppNotification>> {
+  return getPaginated<AppNotification>(
+    `${endpoints.customer.notifications}${toQuery({
+      page: query.page,
+      pageSize: query.pageSize,
+      unread: query.unreadOnly ? "true" : undefined,
+    })}`,
+  );
+}
+
+export async function markNotificationRead(id: string): Promise<AppNotification> {
+  const response = await api.patch<AppNotification>(
+    endpoints.customer.readNotification(id),
+  );
+  return response.data;
+}
