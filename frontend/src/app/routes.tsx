@@ -4,6 +4,7 @@ import { AdminLayout } from "@/app/layouts/AdminLayout";
 import { CustomerLayout } from "@/app/layouts/CustomerLayout";
 import {
   AdminLoginPage,
+  AdminNotificationsPage,
   BarberStaffPage,
   BookingDetailPage,
   BookingPage,
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
           // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
           { index: true, element: <Navigate to="/admin/barbers" replace /> },
           { path: "barbers", element: <BarberStaffPage /> },
+          { path: "notifications", element: <AdminNotificationsPage /> },
         ],
       },
     ],

@@ -10,3 +10,6 @@ export const CustomerDashboard = lazy(
 
 export const AdminLoginPage = lazy(() => import("@/features/auth/admin/AdminLoginPage"));
 export const BarberStaffPage = lazy(() => import("@/features/staff/BarberStaffPage"));
+export const AdminNotificationsPage = lazy(
+  () => import("@/features/notifications/admin/AdminNotificationsPage"),
+);
