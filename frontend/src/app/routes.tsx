@@ -1,6 +1,10 @@
 import type { RouteObject } from "react-router-dom";
+import { Navigate } from "react-router-dom";
+import { AdminLayout } from "@/app/layouts/AdminLayout";
 import { CustomerLayout } from "@/app/layouts/CustomerLayout";
 import {
+  AdminLoginPage,
+  BarberStaffPage,
   BookingDetailPage,
   BookingPage,
   CustomerDashboard,
@@ -9,6 +13,7 @@ import {
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
 import { RouteErrorPage } from "@/components/shared/RouteErrorPage";
+import { RequireRole } from "@/lib/auth";
 
 export const routes: RouteObject[] = [
   {
@@ -23,6 +28,26 @@ export const routes: RouteObject[] = [
       { path: "queue/:code", element: <QueuePage /> },
       { path: "my", element: <CustomerDashboard /> },
       { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: "/admin/login",
+    element: <AdminLoginPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: "/admin",
+    element: <RequireRole roles={["ADMIN", "STAFF", "SUPER_ADMIN"]} />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
+          { index: true, element: <Navigate to="/admin/barbers" replace /> },
+          { path: "barbers", element: <BarberStaffPage /> },
+        ],
+      },
     ],
   },
 ];
