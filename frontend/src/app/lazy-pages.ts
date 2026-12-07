@@ -16,3 +16,9 @@ export const AdminNotificationsPage = lazy(
 export const CustomerNotificationsPage = lazy(
   () => import("@/features/notifications/customer/CustomerNotificationsPage"),
 );
+export const AdminAccountsPage = lazy(
+  () => import("@/features/super-admin/admins/AdminAccountsPage"),
+);
+export const AdminDetailPage = lazy(
+  () => import("@/features/super-admin/admins/AdminDetailPage"),
+);
