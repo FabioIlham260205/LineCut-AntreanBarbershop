@@ -14,6 +14,7 @@ import {
   CustomerNotificationsPage,
   LandingPage,
   QueuePage,
+  SettingsPage,
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
 import { RouteErrorPage } from "@/components/shared/RouteErrorPage";
@@ -68,6 +69,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to="/super-admin/admins" replace /> },
           { path: "admins", element: <AdminAccountsPage /> },
           { path: "admins/:id", element: <AdminDetailPage /> },
+          { path: "settings", element: <SettingsPage /> },
         ],
       },
     ],

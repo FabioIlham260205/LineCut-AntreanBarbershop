@@ -22,3 +22,6 @@ export const AdminAccountsPage = lazy(
 export const AdminDetailPage = lazy(
   () => import("@/features/super-admin/admins/AdminDetailPage"),
 );
+export const SettingsPage = lazy(
+  () => import("@/features/super-admin/settings/SettingsPage"),
+);
