@@ -7,3 +7,12 @@ export const QueuePage = lazy(() => import("@/features/queue/QueuePage"));
 export const CustomerDashboard = lazy(
   () => import("@/features/dashboard/customer/CustomerDashboard"),
 );
+
+export const AdminLoginPage = lazy(() => import("@/features/auth/admin/AdminLoginPage"));
+export const BarberStaffPage = lazy(() => import("@/features/staff/BarberStaffPage"));
+export const AdminNotificationsPage = lazy(
+  () => import("@/features/notifications/admin/AdminNotificationsPage"),
+);
+export const CustomerNotificationsPage = lazy(
+  () => import("@/features/notifications/customer/CustomerNotificationsPage"),
+);

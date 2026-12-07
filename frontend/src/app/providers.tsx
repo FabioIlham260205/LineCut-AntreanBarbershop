@@ -2,6 +2,7 @@
 import type { PropsWithChildren } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastProvider } from "@/components/shared/ToastProvider";
+import { AuthProvider } from "@/lib/auth";
 import { ApiError } from "@/types/api";
 
 function shouldRetry(failureCount: number, error: unknown): boolean {
@@ -31,7 +32,9 @@ export function AppProviders({ children }: PropsWithChildren) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ToastProvider>{children}</ToastProvider>
+      <AuthProvider>
+        <ToastProvider>{children}</ToastProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

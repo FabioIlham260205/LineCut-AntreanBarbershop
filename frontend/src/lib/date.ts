@@ -73,6 +73,21 @@ export function formatClockId(isoTimestamp: string): string {
   }).format(date);
 }
 
+export function formatDateTimeId(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return new Intl.DateTimeFormat("id-ID", {
+    timeZone: JAKARTA_TIME_ZONE,
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(date);
+}
+
 export function formatTimeSlot(timeSlot: string): string {
   return timeSlot.replace(".", ":");
 }

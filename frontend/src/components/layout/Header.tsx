@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: "/booking", label: "Booking" },
   { to: "/queue", label: "Cek Antrean" },
   { to: "/my", label: "Antrean Saya" },
+  { to: "/my/notifications", label: "Notifikasi" },
 ];
 
 export function Header() {
