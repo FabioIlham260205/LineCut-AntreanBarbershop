@@ -3,6 +3,8 @@ import { Navigate } from "react-router-dom";
 import { AdminLayout } from "@/app/layouts/AdminLayout";
 import { CustomerLayout } from "@/app/layouts/CustomerLayout";
 import {
+  AdminAccountsPage,
+  AdminDetailPage,
   AdminLoginPage,
   AdminNotificationsPage,
   BarberStaffPage,
@@ -12,6 +14,7 @@ import {
   CustomerNotificationsPage,
   LandingPage,
   QueuePage,
+  SettingsPage,
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
 import { RouteErrorPage } from "@/components/shared/RouteErrorPage";
@@ -50,6 +53,23 @@ export const routes: RouteObject[] = [
           { index: true, element: <Navigate to="/admin/barbers" replace /> },
           { path: "barbers", element: <BarberStaffPage /> },
           { path: "notifications", element: <AdminNotificationsPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: "/super-admin",
+    element: <RequireRole roles={["SUPER_ADMIN"]} />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          // TODO(Fabio): ganti dengan dashboard super admin saat tersedia.
+          { index: true, element: <Navigate to="/super-admin/admins" replace /> },
+          { path: "admins", element: <AdminAccountsPage /> },
+          { path: "admins/:id", element: <AdminDetailPage /> },
+          { path: "settings", element: <SettingsPage /> },
         ],
       },
     ],
