@@ -11,9 +11,13 @@ import {
   BookingDetailPage,
   BookingPage,
   CustomerDashboard,
+  CustomerLoginPage,
   CustomerNotificationsPage,
+  CustomerRegisterPage,
+  ForgotPasswordPage,
   LandingPage,
   QueuePage,
+  ResetPasswordPage,
   SettingsPage,
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
@@ -31,8 +35,17 @@ export const routes: RouteObject[] = [
       { path: "booking/:code", element: <BookingDetailPage /> },
       { path: "queue", element: <QueuePage /> },
       { path: "queue/:code", element: <QueuePage /> },
-      { path: "my", element: <CustomerDashboard /> },
-      { path: "my/notifications", element: <CustomerNotificationsPage /> },
+      { path: "login", element: <CustomerLoginPage /> },
+      { path: "register", element: <CustomerRegisterPage /> },
+      { path: "forgot-password", element: <ForgotPasswordPage /> },
+      { path: "reset-password", element: <ResetPasswordPage /> },
+      {
+        element: <RequireRole roles={["CUSTOMER"]} loginPath="/login" />,
+        children: [
+          { path: "my", element: <CustomerDashboard /> },
+          { path: "my/notifications", element: <CustomerNotificationsPage /> },
+        ],
+      },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

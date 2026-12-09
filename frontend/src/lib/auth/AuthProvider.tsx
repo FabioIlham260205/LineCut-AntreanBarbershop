@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import type { PropsWithChildren } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MeResponse } from "@/types/auth";
-import { fetchMe, loginAdmin, logoutSession } from "./auth-api";
+import { fetchMe, loginAdmin, loginCustomer as loginCustomerApi, logoutSession, registerCustomer as registerCustomerApi } from "./auth-api";
 import { AuthContext } from "./auth-context";
 import type { AuthContextValue } from "./auth-context";
 
@@ -37,6 +37,30 @@ export function AuthProvider({ children }: PropsWithChildren) {
       queryClient.setQueryData<MeResponse | null>(AUTH_QUERY_KEY, () => ({
         kind: "PROFILE",
         profile: result.profile,
+      }));
+      return result;
+    },
+    [queryClient],
+  );
+
+  const loginCustomer = useCallback(
+    async (identifier: string, password: string) => {
+      const result = await loginCustomerApi(identifier, password);
+      queryClient.setQueryData<MeResponse | null>(AUTH_QUERY_KEY, () => ({
+        kind: "CUSTOMER",
+        customer: result.customer,
+      }));
+      return result;
+    },
+    [queryClient],
+  );
+
+  const registerCustomer = useCallback(
+    async (input: Parameters<typeof registerCustomerApi>[0]) => {
+      const result = await registerCustomerApi(input);
+      queryClient.setQueryData<MeResponse | null>(AUTH_QUERY_KEY, () => ({
+        kind: "CUSTOMER",
+        customer: result.customer,
       }));
       return result;
     },
@@ -92,10 +116,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
       role: user?.role ?? null,
       isAuthenticated: user !== null,
       login,
+      loginCustomer,
+      registerCustomer,
       logout,
       refresh,
     };
-  }, [sessionQuery.data, sessionQuery.isPending, login, logout, refresh]);
+  }, [sessionQuery.data, sessionQuery.isPending, login, loginCustomer, registerCustomer, logout, refresh]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

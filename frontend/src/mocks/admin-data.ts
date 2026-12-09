@@ -118,6 +118,87 @@ export const mockProfiles: MockProfileRecord[] = [
 ];
 
 let sessionProfileId: string | null = null;
+let sessionCustomerId: string | null = null;
+
+interface MockCustomerRecord {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  isRegistered: boolean;
+  hairNotes: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  password: string | null;
+}
+
+export const mockCustomersAuth: MockCustomerRecord[] = [
+  {
+    id: "c0000000-0000-4000-8000-000000000001",
+    name: "Rizky Pratama",
+    phone: "081234567890",
+    email: "rizky.pratama@email.com",
+    isRegistered: true,
+    hairNotes: null,
+    lastLoginAt: isoMinutesAgo(60),
+    createdAt: isoDaysAgo(30),
+    updatedAt: isoDaysAgo(1),
+    password: "Customer123!",
+  },
+];
+
+function toCustomerSummary(c: MockCustomerRecord) {
+  const { password: _p, ...rest } = c;
+  return rest;
+}
+
+function toCustomerSessionUser(c: MockCustomerRecord) {
+  return { sub: c.id, kind: "CUSTOMER" as const, role: "CUSTOMER" as const, name: c.name, email: c.email ?? "" };
+}
+
+export function loginMockCustomer(identifier: string, password: string) {
+  const key = identifier.trim().toLowerCase();
+  const customer = mockCustomersAuth.find((c) => (c.email?.toLowerCase() === key || c.phone === identifier.trim()) && c.isRegistered);
+  if (!customer || !customer.password || customer.password !== password) return "INVALID_CREDENTIALS" as const;
+  customer.lastLoginAt = new Date().toISOString();
+  sessionCustomerId = customer.id;
+  sessionProfileId = null;
+  return { customer: toCustomerSummary(customer), user: toCustomerSessionUser(customer) };
+}
+
+export function registerMockCustomer(input: { name: string; phone: string; email: string; password: string }) {
+  const email = input.email.trim().toLowerCase();
+  if (mockCustomersAuth.some((c) => c.email?.toLowerCase() === email)) return "EMAIL_USED" as const;
+  if (mockCustomersAuth.some((c) => c.phone === input.phone.trim())) return "PHONE_USED" as const;
+  const now = new Date().toISOString();
+  const created: MockCustomerRecord = {
+    id: crypto.randomUUID(),
+    name: input.name.trim(),
+    phone: input.phone.trim(),
+    email,
+    isRegistered: true,
+    hairNotes: null,
+    lastLoginAt: now,
+    createdAt: now,
+    updatedAt: now,
+    password: input.password,
+  };
+  mockCustomersAuth.push(created);
+  sessionCustomerId = created.id;
+  sessionProfileId = null;
+  return { customer: toCustomerSummary(created), user: toCustomerSessionUser(created) };
+}
+
+export function currentMockCustomer() {
+  if (!sessionCustomerId) return null;
+  const c = mockCustomersAuth.find((x) => x.id === sessionCustomerId);
+  return c ? toCustomerSummary(c) : null;
+}
+
+export function logoutMockCustomer(): void {
+  sessionCustomerId = null;
+}
 
 export function withoutPassword<T extends { password?: string | null }>(
   record: T,
@@ -168,6 +249,7 @@ export function loginMockProfile(
 
   profile.lastLoginAt = new Date().toISOString();
   sessionProfileId = profile.id;
+  sessionCustomerId = null;
 
   return {
     profile: withoutPassword(profile),
@@ -183,6 +265,7 @@ export function currentMockProfile(): AdminProfile | null {
 
 export function logoutMockProfile(): void {
   sessionProfileId = null;
+  sessionCustomerId = null;
 }
 
 // ---------------------------------------------------------------------------

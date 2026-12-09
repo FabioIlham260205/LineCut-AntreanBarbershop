@@ -44,6 +44,18 @@ export interface AdminLoginResult {
   user: SessionUser;
 }
 
+export interface CustomerLoginResult {
+  customer: CustomerSummary;
+  user: SessionUser;
+}
+
+export interface CustomerRegisterInput {
+  name: string;
+  phone: string;
+  email: string;
+  password: string;
+}
+
 /** Roles that may enter the admin console. */
 export const ADMIN_ROLES: Role[] = ["SUPER_ADMIN", "ADMIN", "STAFF"];
 
