@@ -25,3 +25,16 @@ export const AdminDetailPage = lazy(
 export const SettingsPage = lazy(
   () => import("@/features/super-admin/settings/SettingsPage"),
 );
+
+export const AdminBookingsPage = lazy(
+  () => import("@/features/booking/admin/AdminBookingsPage"),
+);
+export const AdminBookingDetailPage = lazy(
+  () => import("@/features/booking/admin/AdminBookingDetailPage"),
+);
+export const AdminCustomersPage = lazy(
+  () => import("@/features/customers/admin/AdminCustomersPage"),
+);
+export const AdminCustomerDetailPage = lazy(
+  () => import("@/features/customers/admin/AdminCustomerDetailPage"),
+);
