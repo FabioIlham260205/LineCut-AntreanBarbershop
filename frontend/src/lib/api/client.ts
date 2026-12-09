@@ -1,8 +1,9 @@
 ﻿import axios from "axios";
-import type { AxiosError } from "axios";
+import type { AxiosError, AxiosRequestConfig } from "axios";
 import { env } from "@/config/env";
 import { ApiError } from "@/types/api";
 import type { ApiErrorBody } from "@/types/api";
+import type { PaginatedList, PaginationMeta } from "@/types/pagination";
 
 export const api = axios.create({
   baseURL: env.apiBaseUrl,
@@ -53,8 +54,10 @@ api.interceptors.response.use(
       const { status, data } = error.response;
       const apiError = data?.error;
 
-      if (status === 401) {
-        // TODO(Tio/auth): arahkan staf ke halaman login sesuai role.
+      if (status === 401 && typeof window !== "undefined") {
+        // AuthProvider listens for this event, clears the cached session, and
+        // lets RequireRole send the user to the right login page.
+        window.dispatchEvent(new Event("linecut:unauthorized"));
       }
 
       return Promise.reject(
@@ -78,6 +81,30 @@ api.interceptors.response.use(
     );
   },
 );
+
+/**
+ * List endpoints return `{ data, meta }`; the interceptor keeps `meta` on the
+ * response object. This helper keeps feature code free of axios casts.
+ */
+export async function getPaginated<T>(
+  url: string,
+  config?: AxiosRequestConfig,
+): Promise<PaginatedList<T>> {
+  const response = await api.get<T[]>(url, config);
+  const meta = (response as unknown as { meta?: PaginationMeta }).meta;
+
+  return {
+    data: response.data,
+    meta:
+      meta ??
+      {
+        page: 1,
+        pageSize: response.data.length,
+        total: response.data.length,
+        totalPages: 1,
+      },
+  };
+}
 
 export function getErrorMessage(error: unknown, fallback = "Terjadi kesalahan. Coba lagi."): string {
   if (error instanceof ApiError) {
