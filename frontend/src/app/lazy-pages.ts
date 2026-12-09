@@ -1,0 +1,27 @@
+import { lazy } from "react";
+
+export const LandingPage = lazy(() => import("@/features/landing/LandingPage"));
+export const BookingPage = lazy(() => import("@/features/booking/BookingPage"));
+export const BookingDetailPage = lazy(() => import("@/features/booking/BookingDetailPage"));
+export const QueuePage = lazy(() => import("@/features/queue/QueuePage"));
+export const CustomerDashboard = lazy(
+  () => import("@/features/dashboard/customer/CustomerDashboard"),
+);
+
+export const AdminLoginPage = lazy(() => import("@/features/auth/admin/AdminLoginPage"));
+export const BarberStaffPage = lazy(() => import("@/features/staff/BarberStaffPage"));
+export const AdminNotificationsPage = lazy(
+  () => import("@/features/notifications/admin/AdminNotificationsPage"),
+);
+export const CustomerNotificationsPage = lazy(
+  () => import("@/features/notifications/customer/CustomerNotificationsPage"),
+);
+export const AdminAccountsPage = lazy(
+  () => import("@/features/super-admin/admins/AdminAccountsPage"),
+);
+export const AdminDetailPage = lazy(
+  () => import("@/features/super-admin/admins/AdminDetailPage"),
+);
+export const SettingsPage = lazy(
+  () => import("@/features/super-admin/settings/SettingsPage"),
+);
