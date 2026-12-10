@@ -25,6 +25,8 @@ import {
   readPageParams,
 } from "./shared";
 
+import { mockAdminBookings, mockAdminCustomers, toCustomerRow } from "@/mocks/admin-booking-data";
+
 function canManage(profile: AdminProfile): boolean {
   return profile.role === "ADMIN" || profile.role === "SUPER_ADMIN";
 }
@@ -188,5 +190,65 @@ export const adminHandlers = [
     if (!updated) return fail(404, "NOT_FOUND", "Notifikasi tidak ditemukan.");
 
     return ok(updated);
+  }),
+
+  http.get("/api/admin/bookings", async ({ request }) => {
+    await delay(MOCK_DELAY);
+    const profile = currentMockProfile();
+    if (!profile) return unauthorized();
+    const url = new URL(request.url);
+    const { page, pageSize } = readPageParams(url);
+    const status = url.searchParams.get("status");
+    const search = (url.searchParams.get("search") ?? "").toLowerCase();
+    let rows = [...mockAdminBookings];
+    if (status) rows = rows.filter((r) => r.bookingStatus === status);
+    if (search) rows = rows.filter((r) => [r.code, r.customerName, r.phone, r.queueCode ?? ""].some((v) => v.toLowerCase().includes(search)));
+    return okPage(paginate(rows, page, pageSize), pageMeta(page, pageSize, rows.length));
+  }),
+
+  http.get("/api/admin/bookings/:code", async ({ params }) => {
+    await delay(MOCK_DELAY);
+    const profile = currentMockProfile();
+    if (!profile) return unauthorized();
+    const row = mockAdminBookings.find((r) => r.code === String(params.code));
+    if (!row) return fail(404, "NOT_FOUND", "Booking tidak ditemukan.");
+    return ok(row);
+  }),
+
+  http.post("/api/admin/bookings/:code/:action", async ({ params }) => {
+    await delay(MOCK_DELAY);
+    const profile = currentMockProfile();
+    if (!profile) return unauthorized();
+    if (!canManage(profile)) return forbidden();
+    const row = mockAdminBookings.find((r) => r.code === String(params.code));
+    if (!row) return fail(404, "NOT_FOUND", "Booking tidak ditemukan.");
+    const action = String(params.action);
+    if (action === "check-in") { row.bookingStatus = "CHECK_IN"; row.status = "MENUNGGU"; }
+    else if (action === "cancel") { row.bookingStatus = "DIBATALKAN"; row.status = "DIBATALKAN"; }
+    else if (action === "no-show") { row.bookingStatus = "NO_SHOW"; row.status = "NO_SHOW"; }
+    else return fail(400, "VALIDATION_ERROR", "Aksi tidak dikenal.");
+    row.updatedAt = new Date().toISOString();
+    return ok(row);
+  }),
+
+  http.get("/api/admin/customers", async ({ request }) => {
+    await delay(MOCK_DELAY);
+    const profile = currentMockProfile();
+    if (!profile) return unauthorized();
+    const url = new URL(request.url);
+    const { page, pageSize } = readPageParams(url);
+    const search = (url.searchParams.get("search") ?? "").toLowerCase();
+    let rows = mockAdminCustomers.map(toCustomerRow);
+    if (search) rows = rows.filter((r) => [r.name, r.phone, r.email ?? ""].some((v) => v.toLowerCase().includes(search)));
+    return okPage(paginate(rows, page, pageSize), pageMeta(page, pageSize, rows.length));
+  }),
+
+  http.get("/api/admin/customers/:id", async ({ params }) => {
+    await delay(MOCK_DELAY);
+    const profile = currentMockProfile();
+    if (!profile) return unauthorized();
+    const row = mockAdminCustomers.find((r) => r.id === String(params.id));
+    if (!row) return fail(404, "NOT_FOUND", "Customer tidak ditemukan.");
+    return ok(row);
   }),
 ];

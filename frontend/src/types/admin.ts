@@ -86,3 +86,31 @@ export const DAY_LABELS = [
 
 /** Monday-first ordering used by the schedule editor. */
 export const SCHEDULE_DAYS = [1, 2, 3, 4, 5, 6, 0] as const;
+
+export interface AdminCustomerRow {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  isRegistered: boolean;
+  totalBookings: number;
+  lastVisitAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminCustomerBooking {
+  code: string;
+  queueCode: string | null;
+  status: string;
+  bookingStatus: string;
+  visitDate: string;
+  timeSlot: string;
+  serviceName: string;
+  barberName: string | null;
+  createdAt: string;
+}
+
+export interface AdminCustomerDetail extends AdminCustomerRow {
+  hairNotes: string | null;
+  recentBookings: AdminCustomerBooking[];
+}

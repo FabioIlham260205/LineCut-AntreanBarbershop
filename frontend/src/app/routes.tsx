@@ -4,6 +4,10 @@ import { AdminLayout } from "@/app/layouts/AdminLayout";
 import { CustomerLayout } from "@/app/layouts/CustomerLayout";
 import {
   AdminAccountsPage,
+  AdminBookingDetailPage,
+  AdminBookingsPage,
+  AdminCustomerDetailPage,
+  AdminCustomersPage,
   AdminDetailPage,
   AdminLoginPage,
   AdminNotificationsPage,
@@ -51,6 +55,10 @@ export const routes: RouteObject[] = [
         children: [
           // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
           { index: true, element: <Navigate to="/admin/barbers" replace /> },
+          { path: "bookings", element: <AdminBookingsPage /> },
+          { path: "bookings/:code", element: <AdminBookingDetailPage /> },
+          { path: "customers", element: <AdminCustomersPage /> },
+          { path: "customers/:id", element: <AdminCustomerDetailPage /> },
           { path: "barbers", element: <BarberStaffPage /> },
           { path: "notifications", element: <AdminNotificationsPage /> },
         ],
