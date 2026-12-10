@@ -1,0 +1,85 @@
+import type { RouteObject } from "react-router-dom";
+import { Navigate } from "react-router-dom";
+import { AdminLayout } from "@/app/layouts/AdminLayout";
+import { CustomerLayout } from "@/app/layouts/CustomerLayout";
+import {
+  AdminAccountsPage,
+  AdminBookingDetailPage,
+  AdminBookingsPage,
+  AdminCustomerDetailPage,
+  AdminCustomersPage,
+  AdminDetailPage,
+  AdminLoginPage,
+  AdminNotificationsPage,
+  BarberStaffPage,
+  BookingDetailPage,
+  BookingPage,
+  CustomerDashboard,
+  CustomerNotificationsPage,
+  LandingPage,
+  QueuePage,
+  SettingsPage,
+} from "@/app/lazy-pages";
+import { NotFoundPage } from "@/components/shared/NotFoundPage";
+import { RouteErrorPage } from "@/components/shared/RouteErrorPage";
+import { RequireRole } from "@/lib/auth";
+
+export const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <CustomerLayout />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      { index: true, element: <LandingPage /> },
+      { path: "booking", element: <BookingPage /> },
+      { path: "booking/:code", element: <BookingDetailPage /> },
+      { path: "queue", element: <QueuePage /> },
+      { path: "queue/:code", element: <QueuePage /> },
+      { path: "my", element: <CustomerDashboard /> },
+      { path: "my/notifications", element: <CustomerNotificationsPage /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+  {
+    path: "/admin/login",
+    element: <AdminLoginPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: "/admin",
+    element: <RequireRole roles={["ADMIN", "STAFF", "SUPER_ADMIN"]} />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
+          { index: true, element: <Navigate to="/admin/barbers" replace /> },
+          { path: "bookings", element: <AdminBookingsPage /> },
+          { path: "bookings/:code", element: <AdminBookingDetailPage /> },
+          { path: "customers", element: <AdminCustomersPage /> },
+          { path: "customers/:id", element: <AdminCustomerDetailPage /> },
+          { path: "barbers", element: <BarberStaffPage /> },
+          { path: "notifications", element: <AdminNotificationsPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    path: "/super-admin",
+    element: <RequireRole roles={["SUPER_ADMIN"]} />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          // TODO(Fabio): ganti dengan dashboard super admin saat tersedia.
+          { index: true, element: <Navigate to="/super-admin/admins" replace /> },
+          { path: "admins", element: <AdminAccountsPage /> },
+          { path: "admins/:id", element: <AdminDetailPage /> },
+          { path: "settings", element: <SettingsPage /> },
+        ],
+      },
+    ],
+  },
+];

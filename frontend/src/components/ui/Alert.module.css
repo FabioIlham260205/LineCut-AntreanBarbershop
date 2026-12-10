@@ -1,0 +1,43 @@
+.alert {
+  padding: 0.9rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.title {
+  margin-bottom: 0.2rem;
+  font-weight: 750;
+}
+
+.content > :first-child {
+  margin-top: 0;
+}
+
+.content > :last-child {
+  margin-bottom: 0;
+}
+
+.info {
+  color: #29547a;
+  background: #eef5fa;
+  border-color: #cfe2f0;
+}
+
+.success {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: #c2ddcd;
+}
+
+.warning {
+  color: #6d4c10;
+  background: #fbf1dc;
+  border-color: #efd9ad;
+}
+
+.error {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: #ecc5be;
+}

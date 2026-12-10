@@ -1,0 +1,21 @@
+.skeleton {
+  display: inline-block;
+  border-radius: 8px;
+  background: linear-gradient(
+    100deg,
+    rgba(25, 21, 18, 0.08) 20%,
+    rgba(25, 21, 18, 0.04) 40%,
+    rgba(25, 21, 18, 0.08) 60%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -80% 0;
+  }
+}

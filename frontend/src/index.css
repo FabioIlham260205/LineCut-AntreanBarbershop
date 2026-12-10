@@ -1,0 +1,153 @@
+:root {
+  --ink: #191512;
+  --ink-soft: #4d443c;
+  --ink-muted: #7c7065;
+  --cream: #f5efe3;
+  --paper: #fffdf8;
+  --paper-strong: #fff;
+  --gold: #c99336;
+  --gold-strong: #9d6f1c;
+  --gold-soft: #f3e3c3;
+  --red: #a3392c;
+  --red-soft: #f7e2de;
+  --green: #2f6b4f;
+  --green-soft: #e0efe6;
+  --line: rgba(25, 21, 18, 0.12);
+  --line-strong: rgba(25, 21, 18, 0.22);
+  --shadow-sm: 0 1px 2px rgba(25, 21, 18, 0.06), 0 8px 24px -18px rgba(25, 21, 18, 0.5);
+  --shadow-md: 0 2px 4px rgba(25, 21, 18, 0.05), 0 24px 48px -28px rgba(25, 21, 18, 0.45);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 26px;
+  --font-body:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --page-width: 1120px;
+
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--cream);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100svh;
+  background:
+    radial-gradient(circle at 12% -10%, rgba(201, 147, 54, 0.18), transparent 34rem),
+    radial-gradient(circle at 100% 0%, rgba(163, 57, 44, 0.08), transparent 26rem),
+    var(--cream);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(201, 147, 54, 0.75);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--ink);
+  background: var(--gold-soft);
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.container {
+  width: min(100% - 2rem, var(--page-width));
+  margin-inline: auto;
+}
+
+.page {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

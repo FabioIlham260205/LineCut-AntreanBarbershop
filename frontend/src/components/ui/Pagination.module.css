@@ -1,0 +1,65 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.summary {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.page,
+.step {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-strong);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.page {
+  min-width: 2.1rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.step {
+  padding: 0.4rem 0.7rem;
+}
+
+.page:hover:not(:disabled),
+.step:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.page:disabled,
+.step:disabled {
+  opacity: 0.45;
+}
+
+.active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+}
+
+.ellipsis {
+  padding-inline: 0.25rem;
+  color: var(--ink-muted);
+}
