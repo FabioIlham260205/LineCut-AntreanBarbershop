@@ -1,6 +1,7 @@
 import { adminHandlers } from "./admin";
 import { authHandlers } from "./auth";
 import { bookingHandlers } from "./booking";
+import { customerHandlers } from "./customer";
 import { publicHandlers } from "./public";
 import { queueHandlers } from "./queue";
 import { superAdminHandlers } from "./super-admin";
@@ -10,6 +11,7 @@ export const handlers = [
   ...queueHandlers,
   ...publicHandlers,
   ...authHandlers,
+  ...customerHandlers,
   ...adminHandlers,
   ...superAdminHandlers,
 ];
