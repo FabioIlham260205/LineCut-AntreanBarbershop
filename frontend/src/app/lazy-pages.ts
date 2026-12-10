@@ -9,6 +9,10 @@ export const CustomerDashboard = lazy(
 );
 
 export const AdminLoginPage = lazy(() => import("@/features/auth/admin/AdminLoginPage"));
+export const CustomerLoginPage = lazy(() => import("@/features/auth/customer/CustomerLoginPage"));
+export const CustomerRegisterPage = lazy(() => import("@/features/auth/customer/CustomerRegisterPage"));
+export const ForgotPasswordPage = lazy(() => import("@/features/auth/customer/ForgotPasswordPage"));
+export const ResetPasswordPage = lazy(() => import("@/features/auth/customer/ResetPasswordPage"));
 export const BarberStaffPage = lazy(() => import("@/features/staff/BarberStaffPage"));
 export const AdminNotificationsPage = lazy(
   () => import("@/features/notifications/admin/AdminNotificationsPage"),

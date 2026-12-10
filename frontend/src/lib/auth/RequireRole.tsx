@@ -8,14 +8,15 @@ import styles from "./RequireRole.module.css";
 interface RequireRoleProps {
   roles: Role[];
   children?: ReactNode;
+  loginPath?: string;
 }
 
 /**
  * Route guard. While the session query is pending we render a light loading
- * screen instead of redirecting, otherwise a hard refresh on /admin would
- * bounce the user to the login page.
+ * screen instead of redirecting, otherwise a hard refresh would bounce the
+ * user to the login page.
  */
-export function RequireRole({ roles, children }: RequireRoleProps) {
+export function RequireRole({ roles, children, loginPath = "/admin/login" }: RequireRoleProps) {
   const { status, user } = useAuth();
   const location = useLocation();
 
@@ -31,7 +32,7 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
   if (status === "anonymous" || !user) {
     return (
       <Navigate
-        to="/admin/login"
+        to={loginPath}
         replace
         state={{ from: `${location.pathname}${location.search}` }}
       />

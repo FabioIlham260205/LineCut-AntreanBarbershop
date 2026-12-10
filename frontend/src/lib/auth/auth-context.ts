@@ -3,6 +3,8 @@ import type { Role } from "@linecut/shared";
 import type {
   AdminLoginResult,
   AdminProfile,
+  CustomerLoginResult,
+  CustomerRegisterInput,
   CustomerSummary,
   SessionUser,
 } from "@/types/auth";
@@ -17,6 +19,8 @@ export interface AuthContextValue {
   role: Role | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AdminLoginResult>;
+  loginCustomer: (identifier: string, password: string) => Promise<CustomerLoginResult>;
+  registerCustomer: (input: CustomerRegisterInput) => Promise<CustomerLoginResult>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -40,6 +44,8 @@ export function homePathForRole(role: Role | null | undefined): string {
     case "ADMIN":
     case "STAFF":
       return "/admin";
+    case "CUSTOMER":
+      return "/my";
     default:
       return "/";
   }

@@ -18,6 +18,9 @@ export const endpoints = {
   auth: {
     adminLogin: "/auth/admin/login",
     customerLogin: "/auth/customer/login",
+    customerRegister: "/auth/customer/register",
+    customerForgotPassword: "/auth/customer/forgot-password",
+    customerResetPassword: "/auth/customer/reset-password",
     me: "/auth/me",
     logout: "/auth/logout",
   },
