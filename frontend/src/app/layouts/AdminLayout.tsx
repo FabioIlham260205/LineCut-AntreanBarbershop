@@ -16,7 +16,7 @@ interface NavItem {
 
 const ADMIN_NAV: NavItem[] = [
   { to: "/admin", label: "Dashboard", end: true },
-  { to: "/admin/queues", label: "Manajemen Antrean" },
+  { to: "/admin/queue", label: "Manajemen Antrean" },
   { to: "/admin/bookings", label: "Manajemen Booking" },
   { to: "/admin/customers", label: "Manajemen Customer" },
   { to: "/admin/barbers", label: "Barber & Staff" },

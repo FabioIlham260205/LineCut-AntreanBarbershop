@@ -11,6 +11,8 @@ import {
   AdminDetailPage,
   AdminLoginPage,
   AdminNotificationsPage,
+  AdminQueueDetailPage,
+  AdminQueuesPage,
   BarberStaffPage,
   BookingDetailPage,
   BookingPage,
@@ -70,6 +72,8 @@ export const routes: RouteObject[] = [
         children: [
           // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
           { index: true, element: <Navigate to="/admin/barbers" replace /> },
+          { path: "queue", element: <AdminQueuesPage /> },
+          { path: "queue/:id", element: <AdminQueueDetailPage /> },
           { path: "bookings", element: <AdminBookingsPage /> },
           { path: "bookings/:code", element: <AdminBookingDetailPage /> },
           { path: "customers", element: <AdminCustomersPage /> },
