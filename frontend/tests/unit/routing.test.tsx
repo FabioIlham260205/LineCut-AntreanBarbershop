@@ -32,4 +32,15 @@ describe("routing customer", () => {
     renderRoute("/route-tidak-ada");
     expect(await screen.findByRole("heading", { name: /kursi ini tidak ada/i })).toBeInTheDocument();
   });
+
+  it("menampilkan halaman walk-in di route queue/walk-in", async () => {
+    renderRoute("/queue/walk-in");
+    expect(
+      await screen.findByRole(
+        "heading",
+        { name: /ambil nomor antrean hari ini/i },
+        { timeout: 5_000 },
+      ),
+    ).toBeInTheDocument();
+  });
 });

@@ -23,6 +23,7 @@ import {
   QueuePage,
   ResetPasswordPage,
   SettingsPage,
+  WalkInPage,
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
 import { RouteErrorPage } from "@/components/shared/RouteErrorPage";
@@ -38,6 +39,7 @@ export const routes: RouteObject[] = [
       { path: "booking", element: <BookingPage /> },
       { path: "booking/:code", element: <BookingDetailPage /> },
       { path: "queue", element: <QueuePage /> },
+      { path: "queue/walk-in", element: <WalkInPage /> },
       { path: "queue/:code", element: <QueuePage /> },
       { path: "login", element: <CustomerLoginPage /> },
       { path: "register", element: <CustomerRegisterPage /> },

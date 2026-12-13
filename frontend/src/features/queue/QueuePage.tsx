@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -18,6 +18,10 @@ import styles from "./QueuePage.module.css";
 export default function QueuePage() {
   const { code } = useParams<{ code?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const justCreated = Boolean(
+    (location.state as { justCreated?: boolean } | null)?.justCreated,
+  );
 
   const activeCode = (code ?? getLastBookingCode() ?? "").trim().toUpperCase();
   const queueQuery = useQueueStatus(activeCode || null);
@@ -35,8 +39,22 @@ export default function QueuePage() {
         eyebrow="Cek antrean"
         title="Posisi antreanmu, real-time"
         description="Masukkan kode booking untuk melihat posisi, estimasi tunggu, dan status layanan."
-        action={<LinkButton to="/booking">Booking baru</LinkButton>}
+        action={
+          <div className={styles.headerActions}>
+            <LinkButton to="/queue/walk-in" variant="secondary">
+              Walk-in
+            </LinkButton>
+            <LinkButton to="/booking">Booking baru</LinkButton>
+          </div>
+        }
       />
+
+      {justCreated ? (
+        <Alert tone="success" title="Nomor antrean berhasil dibuat" className={styles.success}>
+          Nomor <strong>{activeCode}</strong> sudah aktif. Simpan halaman ini untuk memantau
+          posisi antreanmu.
+        </Alert>
+      ) : null}
 
       <Card className={styles.lookupCard}>
         <QueueLookupForm
