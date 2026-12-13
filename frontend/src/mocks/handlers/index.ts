@@ -8,6 +8,8 @@ import { customerHandlers } from "./customer";
 import { publicHandlers } from "./public";
 import { queueHandlers } from "./queue";
 import { superAdminHandlers } from "./super-admin";
+import { superAdminDashboardHandlers } from "./super-admin-dashboard";
+import { superAdminMonitoringHandlers } from "./super-admin-monitoring";
 
 export const handlers = [
   ...bookingHandlers,
@@ -20,4 +22,6 @@ export const handlers = [
   ...adminDashboardHandlers,
   ...adminReportHandlers,
   ...superAdminHandlers,
+  ...superAdminDashboardHandlers,
+  ...superAdminMonitoringHandlers,
 ];

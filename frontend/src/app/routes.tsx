@@ -1,5 +1,4 @@
 import type { RouteObject } from "react-router-dom";
-import { Navigate } from "react-router-dom";
 import { AdminLayout } from "@/app/layouts/AdminLayout";
 import { CustomerLayout } from "@/app/layouts/CustomerLayout";
 import {
@@ -23,10 +22,12 @@ import {
   CustomerRegisterPage,
   ForgotPasswordPage,
   LandingPage,
+  MonitoringPage,
   QueuePage,
   ReportsPage,
   ResetPasswordPage,
   SettingsPage,
+  SuperAdminDashboardPage,
   WalkInPage,
 } from "@/app/lazy-pages";
 import { NotFoundPage } from "@/components/shared/NotFoundPage";
@@ -94,10 +95,10 @@ export const routes: RouteObject[] = [
       {
         element: <AdminLayout />,
         children: [
-          // TODO(Fabio): ganti dengan dashboard super admin saat tersedia.
-          { index: true, element: <Navigate to="/super-admin/admins" replace /> },
+          { index: true, element: <SuperAdminDashboardPage /> },
           { path: "admins", element: <AdminAccountsPage /> },
           { path: "admins/:id", element: <AdminDetailPage /> },
+          { path: "monitoring", element: <MonitoringPage /> },
           { path: "settings", element: <SettingsPage /> },
         ],
       },
