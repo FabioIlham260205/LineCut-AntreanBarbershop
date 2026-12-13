@@ -40,6 +40,9 @@ export const AdminBookingDetailPage = lazy(
 export const AdminQueuesPage = lazy(
   () => import("@/features/queue/admin/AdminQueuesPage"),
 );
+export const AdminQueueDetailPage = lazy(
+  () => import("@/features/queue/admin/AdminQueueDetailPage"),
+);
 export const AdminCustomersPage = lazy(
   () => import("@/features/customers/admin/AdminCustomersPage"),
 );
