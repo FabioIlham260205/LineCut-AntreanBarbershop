@@ -8,6 +8,9 @@ export const WalkInPage = lazy(() => import("@/features/queue/WalkInPage"));
 export const CustomerDashboard = lazy(
   () => import("@/features/dashboard/customer/CustomerDashboard"),
 );
+export const AdminDashboardPage = lazy(
+  () => import("@/features/dashboard/admin/AdminDashboardPage"),
+);
 
 export const AdminLoginPage = lazy(() => import("@/features/auth/admin/AdminLoginPage"));
 export const CustomerLoginPage = lazy(() => import("@/features/auth/customer/CustomerLoginPage"));
@@ -49,3 +52,4 @@ export const AdminCustomersPage = lazy(
 export const AdminCustomerDetailPage = lazy(
   () => import("@/features/customers/admin/AdminCustomerDetailPage"),
 );
+export const ReportsPage = lazy(() => import("@/features/reports/ReportsPage"));

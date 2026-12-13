@@ -8,6 +8,7 @@ import {
   AdminBookingsPage,
   AdminCustomerDetailPage,
   AdminCustomersPage,
+  AdminDashboardPage,
   AdminDetailPage,
   AdminLoginPage,
   AdminNotificationsPage,
@@ -23,6 +24,7 @@ import {
   ForgotPasswordPage,
   LandingPage,
   QueuePage,
+  ReportsPage,
   ResetPasswordPage,
   SettingsPage,
   WalkInPage,
@@ -70,8 +72,7 @@ export const routes: RouteObject[] = [
       {
         element: <AdminLayout />,
         children: [
-          // TODO(Fabio): ganti dengan dashboard admin saat halamannya tersedia.
-          { index: true, element: <Navigate to="/admin/barbers" replace /> },
+          { index: true, element: <AdminDashboardPage /> },
           { path: "queue", element: <AdminQueuesPage /> },
           { path: "queue/:id", element: <AdminQueueDetailPage /> },
           { path: "bookings", element: <AdminBookingsPage /> },
@@ -80,6 +81,7 @@ export const routes: RouteObject[] = [
           { path: "customers/:id", element: <AdminCustomerDetailPage /> },
           { path: "barbers", element: <BarberStaffPage /> },
           { path: "notifications", element: <AdminNotificationsPage /> },
+          { path: "reports", element: <ReportsPage /> },
         ],
       },
     ],
