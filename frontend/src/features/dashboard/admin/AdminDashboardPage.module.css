@@ -1,0 +1,298 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.dateField {
+  min-width: 12rem;
+}
+
+.stats {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.05rem 1.15rem;
+}
+
+.statLabel {
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.statValue {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.statHint {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1.15rem;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.panelTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.panelHint {
+  margin-top: 0.2rem;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.panelLink {
+  color: var(--gold-strong);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.panelLink:hover {
+  text-decoration: underline;
+}
+
+.chartWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatchBooking,
+.swatchWalkIn {
+  display: inline-block;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 3px;
+}
+
+.swatchBooking {
+  background: linear-gradient(180deg, #d8b56a, var(--gold));
+}
+
+.swatchWalkIn {
+  background: #2b3a45;
+}
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  min-height: 190px;
+  padding: 0 0.2rem 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.chartCol {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.chartStack {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 2.1rem;
+  height: 150px;
+}
+
+.chartBooking {
+  display: block;
+  width: 100%;
+  background: linear-gradient(180deg, #d8b56a, var(--gold));
+  border-radius: 4px 4px 0 0;
+}
+
+.chartWalkIn {
+  display: block;
+  width: 100%;
+  background: #2b3a45;
+  border-radius: 4px 4px 0 0;
+}
+
+.chartLabel {
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+}
+
+.chartCount {
+  color: var(--ink-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-height: 1em;
+}
+
+.barberList,
+.activityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barberRow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.barberCopy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.barberCopy strong {
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+
+.barberCopy span {
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+}
+
+.activityRow {
+  display: flex;
+  gap: 0.65rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.activityRow:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.activityTime {
+  flex: none;
+  padding-top: 0.1rem;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.activityCopy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.activityCopy strong {
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.activityCopy span {
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.queueCode {
+  color: var(--gold-strong);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.queueCode:hover {
+  text-decoration: underline;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.stack strong {
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.stack span {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.muted {
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .chart {
+    gap: 0.2rem;
+  }
+
+  .chartLabel {
+    font-size: 0.6rem;
+  }
+}
