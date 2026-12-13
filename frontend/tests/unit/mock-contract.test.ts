@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { bookingDtoSchema, queueTrackDtoSchema } from "@linecut/shared";
 import {
   addBooking,
+  addMockWalkIn,
   cancelMockBooking,
   getMockQueue,
   getMockQueueSummary,
 } from "@/mocks/data";
+import { mockServices } from "@/mocks/catalog-data";
 import { queueLiveDtoSchema } from "@linecut/shared";
 
 describe("mock data mengikuti kontrak API", () => {
@@ -49,5 +51,24 @@ describe("mock data mengikuti kontrak API", () => {
   it("ringkasan antrean live valid terhadap skema kontrak", () => {
     const summary = getMockQueueSummary();
     expect(queueLiveDtoSchema.safeParse(summary).success).toBe(true);
+  });
+
+  it("walk-in mock memakai penomoran harian yang sama dengan booking", () => {
+    const first = addMockWalkIn({
+      name: "Walk In",
+      phone: "6281255556666",
+      serviceId: mockServices[0].id,
+    });
+    const second = addMockWalkIn({
+      name: "Walk In Dua",
+      phone: "6281255557777",
+      serviceId: mockServices[0].id,
+    });
+
+    expect(first.source).toBe("WALK_IN");
+    expect(first.bookingCode).toBeNull();
+    expect(queueTrackDtoSchema.safeParse(first).success).toBe(true);
+    expect(second.queueNumber).toBe(first.queueNumber + 1);
+    expect(second.queueCode).toMatch(/^A-\d{3}$/);
   });
 });

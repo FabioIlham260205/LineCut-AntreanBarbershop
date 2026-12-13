@@ -9,6 +9,7 @@ export const endpoints = {
   cancelBooking: (code: string) => `/bookings/${encodeURIComponent(code)}/cancel`,
   queueTrack: (code: string) => `/queues/track/${encodeURIComponent(code)}`,
   queueLive: "/queues/live",
+  walkIn: "/queues/walk-in",
   services: "/services",
   barbers: "/barbers",
   barbershop: "/barbershop",

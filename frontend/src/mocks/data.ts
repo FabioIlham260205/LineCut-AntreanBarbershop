@@ -4,6 +4,7 @@ import type {
 } from "@linecut/shared";
 import type { Booking, CreateBookingInput } from "@/types/booking";
 import type { QueueSummary } from "@/types/queue";
+import { mockPublicBarbers, mockServices } from "@/mocks/catalog-data";
 
 const AVERAGE_SERVICE_MINUTES = 20;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -12,6 +13,7 @@ let queueSequence = 10;
 let trackingSequence = 0;
 
 const bookings = new Map<string, Booking>();
+const walkInCodes = new Set<string>();
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -19,6 +21,15 @@ function nowIso(): string {
 
 function todayJakarta(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+}
+
+function currentJakartaTime(): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date());
 }
 
 function randomCode(): string {
@@ -211,6 +222,55 @@ export function addBooking(input: CreateBookingInput): Booking {
   return refreshBooking(booking);
 }
 
+export interface MockWalkInInput {
+  name?: string;
+  phone?: string;
+  serviceId: string;
+  barberId?: string | null;
+  notes?: string;
+}
+
+/**
+ * Mirrors the backend walk-in flow: one shared daily counter for booking and
+ * walk-in queues, a queue code such as `A-012`, and no booking code.
+ */
+export function addMockWalkIn(input: MockWalkInInput): QueueTrackDto {
+  queueSequence += 1;
+
+  const service = mockServices.find((item) => item.id === input.serviceId) ?? mockServices[0];
+  const barber = input.barberId
+    ? mockPublicBarbers.find((item) => item.id === input.barberId) ?? null
+    : null;
+  const queueCode = `A-${String(queueSequence).padStart(3, "0")}`;
+
+  const queue: Booking = {
+    code: queueCode,
+    trackingCode: trackingCode(),
+    status: "MENUNGGU",
+    bookingStatus: "CHECK_IN",
+    queueCode,
+    queueNumber: queueSequence,
+    position: waitingBookings().length + 1,
+    total: activeBookings().length + 1,
+    estimatedWaitMinutes: waitingBookings().length * AVERAGE_SERVICE_MINUTES,
+    customerName: input.name?.trim() || "Pelanggan Walk-in",
+    phone: input.phone?.trim() || "-",
+    visitDate: todayJakarta(),
+    timeSlot: currentJakartaTime(),
+    serviceName: service?.name ?? "Potong Rambut",
+    barberName: barber?.name ?? null,
+    createdAt: nowIso(),
+    updatedAt: nowIso(),
+  };
+
+  walkInCodes.add(queueCode);
+  bookings.set(queue.code, queue);
+
+  const tracked = getMockQueue(queueCode);
+  if (!tracked) throw new Error("Gagal membuat antrean walk-in mock.");
+  return tracked;
+}
+
 export function cancelMockBooking(
   code: string,
   providedTrackingCode?: string,
@@ -249,15 +309,16 @@ export function getMockQueue(code: string): QueueTrackDto | null {
   if (!booking) return null;
 
   const refreshed = refreshBooking(booking);
+  const isWalkIn = walkInCodes.has(refreshed.queueCode ?? "");
 
   const queueDate = refreshed.visitDate;
   return {
-    bookingCode: refreshed.code,
+    bookingCode: isWalkIn ? null : refreshed.code,
     queueCode: refreshed.queueCode ?? "A-000",
     queueNumber: refreshed.queueNumber ?? 0,
     status: refreshed.status,
     queueDate,
-    source: "BOOKING",
+    source: isWalkIn ? "WALK_IN" : "BOOKING",
     serviceName: refreshed.serviceName,
     barberName: refreshed.barberName,
     chairNumber: 1,
