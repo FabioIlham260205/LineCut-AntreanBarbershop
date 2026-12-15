@@ -117,8 +117,22 @@ export const mockProfiles: MockProfileRecord[] = [
   },
 ];
 
-let sessionProfileId: string | null = null;
-let sessionCustomerId: string | null = null;
+// Mock session disimpan di sessionStorage supaya hard refresh tidak langsung logout.
+const PROFILE_SESSION_KEY = "linecut.mock.profile";
+const CUSTOMER_SESSION_KEY = "linecut.mock.customer";
+
+function readSession(key: string): string | null {
+  return typeof sessionStorage === "undefined" ? null : sessionStorage.getItem(key);
+}
+
+function writeSession(key: string, value: string | null): void {
+  if (typeof sessionStorage === "undefined") return;
+  if (value) sessionStorage.setItem(key, value);
+  else sessionStorage.removeItem(key);
+}
+
+let sessionProfileId: string | null = readSession(PROFILE_SESSION_KEY);
+let sessionCustomerId: string | null = readSession(CUSTOMER_SESSION_KEY);
 
 interface MockCustomerRecord {
   id: string;
@@ -164,6 +178,8 @@ export function loginMockCustomer(identifier: string, password: string) {
   customer.lastLoginAt = new Date().toISOString();
   sessionCustomerId = customer.id;
   sessionProfileId = null;
+  writeSession(CUSTOMER_SESSION_KEY, sessionCustomerId);
+  writeSession(PROFILE_SESSION_KEY, null);
   return { customer: toCustomerSummary(customer), user: toCustomerSessionUser(customer) };
 }
 
@@ -187,6 +203,8 @@ export function registerMockCustomer(input: { name: string; phone: string; email
   mockCustomersAuth.push(created);
   sessionCustomerId = created.id;
   sessionProfileId = null;
+  writeSession(CUSTOMER_SESSION_KEY, sessionCustomerId);
+  writeSession(PROFILE_SESSION_KEY, null);
   return { customer: toCustomerSummary(created), user: toCustomerSessionUser(created) };
 }
 
@@ -250,6 +268,8 @@ export function loginMockProfile(
   profile.lastLoginAt = new Date().toISOString();
   sessionProfileId = profile.id;
   sessionCustomerId = null;
+  writeSession(PROFILE_SESSION_KEY, sessionProfileId);
+  writeSession(CUSTOMER_SESSION_KEY, null);
 
   return {
     profile: withoutPassword(profile),
@@ -266,6 +286,8 @@ export function currentMockProfile(): AdminProfile | null {
 export function logoutMockProfile(): void {
   sessionProfileId = null;
   sessionCustomerId = null;
+  writeSession(PROFILE_SESSION_KEY, null);
+  writeSession(CUSTOMER_SESSION_KEY, null);
 }
 
 // ---------------------------------------------------------------------------
