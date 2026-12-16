@@ -1,0 +1,16 @@
+﻿.page { display: flex; flex-direction: column; gap: 1.35rem; }
+.header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.eyebrow { color: var(--gold-strong); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.title { margin-top: 0.3rem; font-size: clamp(1.6rem, 2.6vw, 2.15rem); line-height: 1.15; }
+.lead { max-width: 58ch; margin-top: 0.45rem; color: var(--ink-muted); font-size: 0.92rem; line-height: 1.55; }
+.back { color: var(--gold-strong); font-size: 0.86rem; font-weight: 600; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.card { padding: 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.cardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.code { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
+.sub { margin-top: 0.2rem; color: var(--ink-muted); font-size: 0.8rem; }
+.dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem 1.25rem; margin: 0; }
+.row dt { color: var(--ink-muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.row dd { margin: 0.2rem 0 0; font-size: 0.92rem; font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.note { margin-top: 1rem; color: var(--ink-muted); font-size: 0.86rem; }

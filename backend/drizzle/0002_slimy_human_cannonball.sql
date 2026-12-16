@@ -1,0 +1,2 @@
+DROP INDEX "queues_one_serving_per_barber";--> statement-breakpoint
+CREATE UNIQUE INDEX "queues_one_serving_per_barber" ON "queues" USING btree ("barber_id","queue_date") WHERE "queues"."status" = 'DILAYANI';
