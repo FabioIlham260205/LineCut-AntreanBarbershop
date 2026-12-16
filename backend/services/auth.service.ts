@@ -130,17 +130,17 @@ export async function loginProfile(email: string, password: string) {
     throw new ApiError(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah.");
   }
 
+  const valid = await verifyPassword(password, profile.passwordHash);
+  if (!valid) {
+    throw new ApiError(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah.");
+  }
+
   if (!profile.isActive) {
     throw new ApiError(403, "ACCOUNT_INACTIVE", "Akun ini sedang dinonaktifkan.");
   }
 
   if (profile.role !== "ADMIN" && profile.role !== "SUPER_ADMIN") {
     throw new ApiError(403, "FORBIDDEN", "Akun ini tidak memiliki akses admin console.");
-  }
-
-  const valid = await verifyPassword(password, profile.passwordHash);
-  if (!valid) {
-    throw new ApiError(401, "INVALID_CREDENTIALS", "Email atau kata sandi salah.");
   }
 
   await db

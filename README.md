@@ -102,6 +102,7 @@ Dokumentasi terkait:
 - [`docs/api/contract.md`](docs/api/contract.md) — **kontrak API resmi v1.0 (FINAL)**.
 - [`docs/api/CHANGELOG.md`](docs/api/CHANGELOG.md) — riwayat perubahan kontrak.
 - [`docs/testing/frontend-customer.md`](docs/testing/frontend-customer.md) — skenario pengujian.
+- [`docs/security/unit-test-security.md`](docs/security/unit-test-security.md) — unit test security.
 
 Kontrak tipe (enum, DTO, schema, path) berada di [`packages/shared`](packages/shared) dan
 dipakai oleh frontend maupun backend.

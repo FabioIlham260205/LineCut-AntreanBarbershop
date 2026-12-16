@@ -99,5 +99,5 @@ Ada di `frontend/src/index.css`:
 
 - Gunakan komponen yang sama di `components/ui`.
 - Tambahkan route admin/barber di `src/app/router.tsx` (koordinasi dengan Fabio).
-- Auth staf belum diimplementasikan; handler 401 di `lib/api/client.ts` sudah ditandai TODO.
-- Status yang dipakai bersama: `WAITING | CALLED | IN_SERVICE | COMPLETED | CANCELLED | NO_SHOW`.
+- Auth staf sudah tersedia (`/admin/login`, `/login`, `/register`, `/forgot-password`); handler 401 di `lib/api/client.ts` sudah aktif.
+- Status yang dipakai bersama (sumber: `packages/shared/src/enums.ts`): `MENUNGGU | DIPANGGIL | DILAYANI | SELESAI | DIBATALKAN | NO_SHOW`.

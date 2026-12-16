@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { env } from "@/config/env";
 import { createWalkIn, getQueueSummary } from "./api";
 import type { CreateWalkInInput } from "./api";
 
@@ -7,7 +8,7 @@ export function useQueueSummary() {
     queryKey: ["queue", "live"],
     queryFn: getQueueSummary,
     staleTime: 15_000,
-    refetchInterval: 30_000,
+    refetchInterval: env.queuePollInterval,
     retry: 1,
   });
 }

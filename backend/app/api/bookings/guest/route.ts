@@ -1,4 +1,5 @@
 import { handle, created } from "@/lib/http";
+import { assertRateLimit, clientIp } from "@/lib/rate-limit";
 import { guestBookingCreateSchema } from "@/lib/validation";
 import { createGuestBooking } from "@/services/booking.service";
 
@@ -14,6 +15,7 @@ import { createGuestBooking } from "@/services/booking.service";
 export async function POST(request: Request) {
   return handle(async () => {
     const input = guestBookingCreateSchema.parse(await request.json());
+    assertRateLimit(`guest:${clientIp(request)}:${input.phone}`);
     return created(await createGuestBooking(input));
   });
 }
