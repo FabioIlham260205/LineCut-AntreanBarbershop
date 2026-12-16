@@ -65,7 +65,7 @@ export const queues = pgTable(
     uniqueIndex("queues_date_code_unique").on(table.queueDate, table.queueCode),
     index("queues_queue_code_idx").on(table.queueCode),
     uniqueIndex("queues_one_serving_per_barber")
-      .on(table.barberId)
+      .on(table.barberId, table.queueDate)
       .where(sql`${table.status} = 'DILAYANI'`),
     index("queues_date_status_idx").on(table.queueDate, table.status),
     index("queues_barber_date_status_idx").on(

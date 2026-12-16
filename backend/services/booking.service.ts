@@ -67,6 +67,16 @@ async function getBookingOrThrow(code: string) {
   return booking;
 }
 
+/** Satu bentuk respons booking untuk semua route; posisi dihitung dari antreannya bila ada. */
+async function toBookingDtoByCode(code: string) {
+  const booking = await getBookingOrThrow(code);
+  const position = booking.queue
+    ? await getQueuePositionAndEstimate(booking.queue)
+    : { position: 0, total: 0, estimatedWaitMinutes: 0 };
+
+  return toBookingDto(booking, position);
+}
+
 async function assertBookingLimit(phone: string): Promise<void> {
   const settings = await getSettings();
   const [activeCount] = await db
@@ -194,7 +204,7 @@ export async function createBooking(
     return created;
   });
 
-  return getBookingOrThrow(booking.bookingCode);
+  return toBookingDtoByCode(booking.bookingCode);
 }
 
 /**
@@ -544,7 +554,7 @@ export async function cancelBooking(
     return row;
   });
 
-  return updated;
+  return toBookingDtoByCode(booking.bookingCode);
 }
 
 export async function confirmBooking(code: string, actor: SessionPayload) {
@@ -589,7 +599,7 @@ export async function confirmBooking(code: string, actor: SessionPayload) {
     return row;
   });
 
-  return updated;
+  return toBookingDtoByCode(code);
 }
 
 export async function checkInBooking(code: string, actor: SessionPayload) {
@@ -669,7 +679,7 @@ export async function checkInBooking(code: string, actor: SessionPayload) {
     return created;
   });
 
-  return queue;
+  return toBookingDtoByCode(booking.bookingCode);
 }
 
 export async function listAdminBookings(input: {
@@ -709,28 +719,29 @@ export async function listAdminBookings(input: {
     .innerJoin(customers, eq(bookings.customerId, customers.id))
     .where(where);
 
-  const rows = await db
-    .select({
-      booking: bookings,
-      customerName: customers.name,
-      customerPhone: customers.phone,
-      barberName: barbers.name,
-      serviceNameDb: services.name,
-    })
-    .from(bookings)
-    .innerJoin(customers, eq(bookings.customerId, customers.id))
-    .innerJoin(barbers, eq(bookings.barberId, barbers.id))
-    .innerJoin(services, eq(bookings.serviceId, services.id))
-    .where(where)
-    .orderBy(desc(bookings.startAt))
-    .limit(input.pagination.pageSize)
-    .offset(input.pagination.offset);
+  const rows = await db.query.bookings.findMany({
+    where,
+    with: {
+      customer: { columns: { passwordHash: false } },
+      barber: true,
+      service: true,
+      queue: true,
+    },
+    orderBy: [desc(bookings.startAt)],
+    limit: input.pagination.pageSize,
+    offset: input.pagination.offset,
+  });
 
-  return paginated(rows, totalRow.total, input.pagination);
+  // shortcut: posisi/estimasi antrean di daftar admin diisi 0, hitung per baris saat kolomnya ditampilkan
+  const items = rows.map((row) =>
+    toBookingDto(row, { position: 0, total: 0, estimatedWaitMinutes: 0 }),
+  );
+
+  return paginated(items, totalRow.total, input.pagination);
 }
 
 export async function getAdminBooking(code: string) {
-  return getBookingOrThrow(code);
+  return toBookingDtoByCode(code);
 }
 
 export async function listCustomerBookings(customerId: string, limit = 20) {

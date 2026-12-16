@@ -23,9 +23,9 @@ export function useAdminBooking(code: string | undefined) {
 }
 
 const ACTION_LABEL: Record<BookingAction, string> = {
+  confirm: "Booking dikonfirmasi.",
   "check-in": "Booking ditandai check-in.",
   cancel: "Booking dibatalkan.",
-  "no-show": "Booking ditandai no-show.",
 };
 
 export function useAdminBookingAction(code: string | undefined) {

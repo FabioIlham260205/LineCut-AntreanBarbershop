@@ -432,6 +432,7 @@ async function ensureBarberAvailable(
   tx: DbClient,
   barberId: string,
   queueId: string,
+  queueDate: string,
 ) {
   const [row] = await tx
     .select({ total: count() })
@@ -440,6 +441,8 @@ async function ensureBarberAvailable(
       and(
         eq(queues.barberId, barberId),
         eq(queues.status, "DILAYANI"),
+        // Tanpa filter tanggal, antrean lama yang tak pernah ditutup memblokir barber selamanya.
+        eq(queues.queueDate, queueDate),
         ne(queues.id, queueId),
       ),
     );
@@ -476,7 +479,7 @@ export async function callQueue(
   if (!barber) throw ApiError.notFound("Barber tidak ditemukan atau tidak aktif.");
 
   const updated = await db.transaction(async (tx) => {
-    await ensureBarberAvailable(tx, targetBarberId, queue.id);
+    await ensureBarberAvailable(tx, targetBarberId, queue.id, queue.queueDate);
 
     const [row] = await tx
       .update(queues)
@@ -532,7 +535,7 @@ export async function startQueue(id: string, actor: SessionPayload) {
   }
 
   const updated = await db.transaction(async (tx) => {
-    await ensureBarberAvailable(tx, queue.barberId!, queue.id);
+    await ensureBarberAvailable(tx, queue.barberId!, queue.id, queue.queueDate);
 
     const [row] = await tx
       .update(queues)

@@ -39,7 +39,7 @@ export async function getAdminBooking(code: string): Promise<Booking> {
   return response.data;
 }
 
-export type BookingAction = "check-in" | "cancel" | "no-show";
+export type BookingAction = "confirm" | "check-in" | "cancel";
 
 export async function actionAdminBooking(code: string, action: BookingAction): Promise<Booking> {
   const response = await api.post<Booking>(endpoints.admin.bookingAction(code, action));

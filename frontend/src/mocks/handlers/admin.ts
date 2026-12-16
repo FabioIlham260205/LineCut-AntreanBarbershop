@@ -223,9 +223,9 @@ export const adminHandlers = [
     const row = mockAdminBookings.find((r) => r.code === String(params.code));
     if (!row) return fail(404, "NOT_FOUND", "Booking tidak ditemukan.");
     const action = String(params.action);
-    if (action === "check-in") { row.bookingStatus = "CHECK_IN"; row.status = "MENUNGGU"; }
+    if (action === "confirm") { row.bookingStatus = "TERKONFIRMASI"; }
+    else if (action === "check-in") { row.bookingStatus = "CHECK_IN"; row.status = "MENUNGGU"; }
     else if (action === "cancel") { row.bookingStatus = "DIBATALKAN"; row.status = "DIBATALKAN"; }
-    else if (action === "no-show") { row.bookingStatus = "NO_SHOW"; row.status = "NO_SHOW"; }
     else return fail(400, "VALIDATION_ERROR", "Aksi tidak dikenal.");
     row.updatedAt = new Date().toISOString();
     return ok(row);

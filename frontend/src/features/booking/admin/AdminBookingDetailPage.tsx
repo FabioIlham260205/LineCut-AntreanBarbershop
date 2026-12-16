@@ -36,11 +36,13 @@ function statusTone(status: BookingStatus): BadgeTone {
 
 function actionsFor(status: BookingStatus): { action: BookingAction; label: string; tone: "primary" | "danger" }[] {
   const out: { action: BookingAction; label: string; tone: "primary" | "danger" }[] = [];
-  if (status === "MENUNGGU_KONFIRMASI" || status === "TERKONFIRMASI") {
+  if (status === "MENUNGGU_KONFIRMASI") {
+    out.push({ action: "confirm", label: "Konfirmasi", tone: "primary" });
+  }
+  if (status === "TERKONFIRMASI") {
     out.push({ action: "check-in", label: "Check-in", tone: "primary" });
   }
   if (["MENUNGGU_KONFIRMASI", "TERKONFIRMASI", "CHECK_IN"].includes(status)) {
-    out.push({ action: "no-show", label: "Tandai no-show", tone: "danger" });
     out.push({ action: "cancel", label: "Batalkan booking", tone: "danger" });
   }
   return out;
@@ -76,7 +78,7 @@ function Detail({ booking }: { booking: Booking }) {
 const ACTION_COPY: Record<BookingAction, { title: string; desc: string; confirm: string }> = {
   "check-in": { title: "Check-in booking?", desc: "Pelanggan akan ditandai sudah hadir (check-in).", confirm: "Ya, check-in" },
   cancel: { title: "Batalkan booking?", desc: "Booking akan dibatalkan. Tindakan ini tidak bisa dibatalkan.", confirm: "Ya, batalkan" },
-  "no-show": { title: "Tandai no-show?", desc: "Pelanggan akan ditandai tidak hadir (no-show).", confirm: "Ya, tandai no-show" },
+  confirm: { title: "Konfirmasi booking?", desc: "Booking akan dikonfirmasi dan siap untuk check-in.", confirm: "Ya, konfirmasi" },
 };
 
 export default function AdminBookingDetailPage() {
