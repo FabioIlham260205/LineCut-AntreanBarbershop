@@ -22,6 +22,7 @@ interface DataTableProps<T> {
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: ReactNode;
+  emptyHeadingLevel?: "h2" | "h3";
   className?: string;
 }
 
@@ -35,6 +36,7 @@ export function DataTable<T>({
   emptyTitle = "Belum ada data",
   emptyDescription = "Data akan muncul di sini setelah tersedia.",
   emptyAction,
+  emptyHeadingLevel = "h2",
   className,
 }: DataTableProps<T>) {
   return (
@@ -73,6 +75,7 @@ export function DataTable<T>({
                   title={emptyTitle}
                   description={emptyDescription}
                   action={emptyAction}
+                  headingLevel={emptyHeadingLevel}
                 />
               </td>
             </tr>

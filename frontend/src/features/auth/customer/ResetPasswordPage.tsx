@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { useBarbershop } from "@/hooks/useBarbershop";
 import { getErrorMessage } from "@/lib/api/client";
 import { resetPassword } from "@/lib/auth/auth-api";
-import styles from "./ResetPasswordPage.module.css";
+import styles from "@/features/auth/AuthPage.module.css";
 
 const schema = z.object({
   newPassword: z.string().min(6, "Kata sandi minimal 6 karakter."),
@@ -51,7 +51,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className={styles.page}>
-      <aside className={styles.brandPanel}>
+      <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}><span className={styles.mark} aria-hidden="true">LC</span><span><strong>LineCut</strong><small>Antrean Barbershop</small></span></Link>
           <p className={styles.eyebrow}>Akun pelanggan</p>
@@ -63,31 +63,36 @@ export default function ResetPasswordPage() {
           <strong>{branch?.name ?? "LineCut Barbershop"}</strong>
           <p>{branch?.address ?? ""}</p>
         </div>
-      </aside>
-      <main className={styles.formArea}>
-        <div className={styles.card}>
-          <p className={styles.eyebrow}>Kata sandi baru</p>
-          <h2 className={styles.cardTitle}>Reset kata sandi</h2>
-          <p className={styles.cardLead}>Buat kata sandi baru untuk akunmu.</p>
-          {done ? (
-            <Alert tone="success" title="Kata sandi diperbarui">
-              Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.
-            </Alert>
-          ) : (
-            <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-              {!token ? <Alert tone="warning" title="Token tidak ada">Buka halaman ini dari tautan reset di email.</Alert> : null}
-              <Input label="Kata sandi baru" type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" required error={errors.newPassword?.message} {...register("newPassword")} />
-              <Input label="Konfirmasi kata sandi" type="password" autoComplete="new-password" placeholder="Ulangi kata sandi" required error={errors.confirmPassword?.message} {...register("confirmPassword")} />
-              {formError ? <Alert tone="error" title="Gagal reset">{formError}</Alert> : null}
-              <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Simpan kata sandi baru</Button>
-            </form>
-          )}
-          <div className={styles.footer}>
-            <Link to="/login" className={styles.backLink}>Kembali ke masuk</Link>
-            <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+      </header>
+      <div className={styles.rightColumn}>
+        <main className={styles.formArea}>
+          <div className={styles.card}>
+            <p className={styles.eyebrow}>Kata sandi baru</p>
+            <h2 className={styles.cardTitle}>Reset kata sandi</h2>
+            <p className={styles.cardLead}>Buat kata sandi baru untuk akunmu.</p>
+            {done ? (
+              <Alert tone="success" title="Kata sandi diperbarui">
+                Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.
+              </Alert>
+            ) : (
+              <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+                {!token ? <Alert tone="warning" title="Token tidak ada">Buka halaman ini dari tautan reset di email.</Alert> : null}
+                <Input label="Kata sandi baru" type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" required error={errors.newPassword?.message} {...register("newPassword")} />
+                <Input label="Konfirmasi kata sandi" type="password" autoComplete="new-password" placeholder="Ulangi kata sandi" required error={errors.confirmPassword?.message} {...register("confirmPassword")} />
+                {formError ? <Alert tone="error" title="Gagal reset">{formError}</Alert> : null}
+                <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Simpan kata sandi baru</Button>
+              </form>
+            )}
+            <div className={styles.footer}>
+              <Link to="/login" className={styles.backLink}>Kembali ke masuk</Link>
+              <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+        <footer className={styles.pageFooter}>
+          LineCut Antrean Barbershop
+        </footer>
+      </div>
     </div>
   );
 }

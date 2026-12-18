@@ -61,7 +61,7 @@
 }
 
 .wait {
-  color: #6d4c10;
+  color: var(--gold-ink);
   font-size: 0.82rem;
   font-weight: 650;
 }

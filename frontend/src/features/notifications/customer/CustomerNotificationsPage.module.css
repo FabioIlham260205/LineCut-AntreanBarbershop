@@ -69,7 +69,7 @@
 
 .itemUnread {
   border-color: rgba(201, 147, 54, 0.45);
-  background: linear-gradient(180deg, rgba(243, 227, 195, 0.35), var(--paper-strong) 65%);
+  background: var(--gold-tint);
 }
 
 .itemBody {

@@ -23,3 +23,9 @@ coverage/
 # Dokumen lokal yang tidak ikut repo
 /docs/Panduan_Git_Features_LineCut.docx
 /docs/Panduan_Git_Features_LineCut.pdf
+
+# lokal/agent
+.agents/
+anti-slop/
+skills-lock.json
+plan-final-bagas.md

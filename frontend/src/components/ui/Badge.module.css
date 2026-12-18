@@ -17,7 +17,7 @@
 }
 
 .gold {
-  color: #6d4c10;
+  color: var(--gold-ink);
   background: var(--gold-soft);
 }
 
@@ -32,6 +32,6 @@
 }
 
 .blue {
-  color: #29547a;
-  background: #e1edf6;
+  color: var(--blue);
+  background: var(--blue-soft);
 }

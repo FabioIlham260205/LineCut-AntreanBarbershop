@@ -6,13 +6,22 @@ interface EmptyStateProps {
   description: string;
   action?: ReactNode;
   icon?: ReactNode;
+  headingLevel?: "h2" | "h3";
 }
 
-export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+  headingLevel = "h2",
+}: EmptyStateProps) {
+  const Heading = headingLevel;
+
   return (
     <div className={styles.empty}>
       {icon ? <div className={styles.icon}>{icon}</div> : null}
-      <h3 className={styles.title}>{title}</h3>
+      <Heading className={styles.title}>{title}</Heading>
       <p className={styles.description}>{description}</p>
       {action ? <div className={styles.action}>{action}</div> : null}
     </div>

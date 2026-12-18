@@ -1,22 +1,26 @@
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { LinkButton } from "@/components/ui/LinkButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { env } from "@/config/env";
+import { useServices } from "@/features/catalog/hooks";
+import { useBarbershop } from "@/hooks/useBarbershop";
 import { useQueueSummary } from "@/hooks/useQueueSummary";
 import { formatClockId } from "@/lib/date";
 import styles from "./LandingPage.module.css";
 
 const STEPS = [
   {
+    code: "01",
     title: "Pilih tanggal & jam",
     description: "Isi nama, nomor HP, lalu tentukan kapan kamu mau datang.",
   },
   {
+    code: "02",
     title: "Dapat nomor antrean",
     description: "Kode booking dan nomor antrean langsung terbit setelah form dikirim.",
   },
   {
+    code: "03",
     title: "Datang saat giliran",
     description: "Pantau posisi antrean dari HP, lalu datang saat nomor kamu dekat.",
   },
@@ -24,13 +28,35 @@ const STEPS = [
 
 export default function LandingPage() {
   const summaryQuery = useQueueSummary();
+  const barbershopQuery = useBarbershop();
+  const servicesQuery = useServices();
   const pollSeconds = Math.round(env.queuePollInterval / 1000);
+
+  const branch = barbershopQuery.data;
+  const services = servicesQuery.data ?? [];
+  const durations = services.map((service) => service.durationMinutes);
+  const durationLabel =
+    durations.length === 0
+      ? "Sesuai layanan"
+      : Math.min(...durations) === Math.max(...durations)
+        ? `${durations[0]} menit`
+        : `${Math.min(...durations)} - ${Math.max(...durations)} menit`;
+  const serviceLabel =
+    services.length === 0
+      ? "Potong rambut"
+      : services.length === 1
+        ? services[0].name
+        : `${services.length} pilihan layanan`;
+  const hoursLabel = branch
+    ? `${branch.operatingHours.monFri.open} - ${branch.operatingHours.monFri.close} WIB`
+    : "09.00 - 20.00 WIB";
+  const branchShort =
+    branch?.barbershop.name.replace(/^LineCut Barbershop\s*[-–—]\s*/i, "") ?? "Kemang Raya";
 
   return (
     <div className={styles.page}>
       <section className={`container ${styles.hero}`}>
         <div className={styles.copy}>
-          <p className={styles.eyebrow}>LineCut · Antrean Barbershop</p>
           <h1 className={styles.title}>
             Potong rapi, <em>tanpa nunggu lama.</em>
           </h1>
@@ -57,7 +83,10 @@ export default function LandingPage() {
           <div className={styles.ticket}>
             <div className={styles.ticketTop}>
               <span>Antrean hari ini</span>
-              <Badge tone="green">Live</Badge>
+              <span className={styles.liveTag}>
+                <span className={styles.liveDot} aria-hidden="true" />
+                Live
+              </span>
             </div>
 
             {summaryQuery.isLoading ? (
@@ -83,7 +112,7 @@ export default function LandingPage() {
               <>
                 <p className={styles.ticketLabel}>Sedang dilayani</p>
                 <p className={styles.ticketNumber}>
-                  {summaryQuery.data.nowServing ?? "—"}
+                  {summaryQuery.data.nowServing ?? "-"}
                 </p>
                 {summaryQuery.data.nowServing === null ? (
                   <p className={styles.ticketMeta}>Belum ada nomor dipanggil.</p>
@@ -106,9 +135,9 @@ export default function LandingPage() {
             )}
           </div>
           <div className={styles.stamp}>
-            Satu cabang
+            Cabang
             <br />
-            Satu layanan
+            {branchShort}
           </div>
         </div>
       </section>
@@ -116,15 +145,15 @@ export default function LandingPage() {
       <section className={`container ${styles.infoStrip}`} aria-label="Informasi singkat">
         <div>
           <p className={styles.infoLabel}>Layanan</p>
-          <p className={styles.infoValue}>Potong rambut</p>
+          <p className={styles.infoValue}>{serviceLabel}</p>
         </div>
         <div>
-          <p className={styles.infoLabel}>Jam buka</p>
-          <p className={styles.infoValue}>14.00 – 00.00</p>
+          <p className={styles.infoLabel}>Jam buka (Sen-Jum)</p>
+          <p className={styles.infoValue}>{hoursLabel}</p>
         </div>
         <div>
-          <p className={styles.infoLabel}>Estimasi per orang</p>
-          <p className={styles.infoValue}>± 30 menit</p>
+          <p className={styles.infoLabel}>Durasi layanan</p>
+          <p className={styles.infoValue}>{durationLabel}</p>
         </div>
         <div>
           <p className={styles.infoLabel}>Pembayaran</p>
@@ -133,17 +162,29 @@ export default function LandingPage() {
       </section>
 
       <section className={`container ${styles.section}`}>
-        <p className={styles.eyebrow}>Alur singkat</p>
-        <h2 className={styles.sectionTitle}>Tiga langkah, langsung antre.</h2>
-        <ol className={styles.steps}>
-          {STEPS.map((step, index) => (
-            <li key={step.title} className={styles.step}>
-              <span className={styles.stepNumber}>{index + 1}</span>
-              <h3 className={styles.stepTitle}>{step.title}</h3>
-              <p className={styles.stepDescription}>{step.description}</p>
-            </li>
-          ))}
-        </ol>
+        <div className={styles.flowLayout}>
+          <div className={styles.flowIntro}>
+            <p className={styles.eyebrow}>Alur singkat</p>
+            <h2 className={styles.sectionTitle}>Tiga langkah, langsung antre.</h2>
+            <p className={styles.flowLead}>
+              Dari daftar hingga dipanggil barber, semua status tercatat dalam satu kode booking.
+            </p>
+          </div>
+          <ol className={styles.steps}>
+            {STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className={index === 0 ? `${styles.step} ${styles.stepLead}` : styles.step}
+              >
+                <span className={styles.stepNumber}>{step.code}</span>
+                <div className={styles.stepBody}>
+                  <h3 className={styles.stepTitle}>{step.title}</h3>
+                  <p className={styles.stepDescription}>{step.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className={`container ${styles.ctaPanel}`}>

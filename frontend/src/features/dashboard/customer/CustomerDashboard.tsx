@@ -34,9 +34,12 @@ export default function CustomerDashboard() {
   const [hairNotes, setHairNotes] = useState("");
   const [editing, setEditing] = useState(false);
 
+  const [saveError, setSaveError] = useState<string | null>(null);
+
   const p = profile.data ?? customer;
 
   function startEdit() {
+    setSaveError(null);
     setName(p?.name ?? "");
     setEmail(p?.email ?? "");
     setHairNotes(p?.hairNotes ?? "");
@@ -45,8 +48,13 @@ export default function CustomerDashboard() {
 
   async function onSave(e: React.FormEvent) {
     e.preventDefault();
-    await update.mutateAsync({ name: name.trim(), email: email.trim() || undefined, hairNotes: hairNotes.trim() || null });
-    setEditing(false);
+    setSaveError(null);
+    try {
+      await update.mutateAsync({ name: name.trim(), email: email.trim() || undefined, hairNotes: hairNotes.trim() || null });
+      setEditing(false);
+    } catch (error) {
+      setSaveError(getErrorMessage(error, "Gagal menyimpan perubahan profil."));
+    }
   }
 
 
@@ -83,6 +91,7 @@ export default function CustomerDashboard() {
               <Input label="Nama" value={name} onChange={(e) => setName(e.target.value)} required />
               <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               <Input label="Catatan rambut (opsional)" value={hairNotes} onChange={(e) => setHairNotes(e.target.value)} placeholder="Contoh: suka fade tipis" />
+              {saveError ? <Alert tone="error" title="Gagal menyimpan profil">{saveError}</Alert> : null}
               <div className={styles.formActions}>
                 <Button type="submit" isLoading={update.isPending}>Simpan</Button>
                 <Button type="button" variant="secondary" onClick={() => setEditing(false)} disabled={update.isPending}>Batal</Button>
@@ -106,7 +115,7 @@ export default function CustomerDashboard() {
                   <Badge tone={statusTone(dash.data.activeQueue.status)}>{dash.data.activeQueue.status}</Badge>
                 </div>
                 <p className={styles.muted}>{dash.data.activeQueue.serviceName} · Posisi {dash.data.activeQueue.position}/{dash.data.activeQueue.total} · Estimasi {formatWait(dash.data.activeQueue.estimatedWaitMinutes)}</p>
-                <Link className={styles.link} to={`/queue/${dash.data.activeQueue.queueCode}`}>Pantau antrean →</Link>
+                <Link className={styles.link} to={`/queue/${dash.data.activeQueue.queueCode}`}>Pantau antrean</Link>
               </div>
             ) : <p className={styles.muted}>Tidak ada antrean aktif.</p>}
           </Card>
@@ -121,7 +130,7 @@ export default function CustomerDashboard() {
                 </div>
                 <p className={styles.muted}>{dash.data.activeBooking.serviceName}{dash.data.activeBooking.barber?.name ? ` · ${dash.data.activeBooking.barber.name}` : ""}</p>
                 <p className={styles.muted}>{formatDateId(dash.data.activeBooking.startAt.slice(0,10))} · {formatTimeSlot(dash.data.activeBooking.startAt.slice(11,16))}</p>
-                <Link className={styles.link} to={`/booking/${dash.data.activeBooking.bookingCode}`}>Lihat detail →</Link>
+                <Link className={styles.link} to={`/booking/${dash.data.activeBooking.bookingCode}`}>Lihat detail</Link>
               </div>
             ) : <p className={styles.muted}>Tidak ada booking aktif.</p>}
           </Card>
@@ -136,7 +145,7 @@ export default function CustomerDashboard() {
           </div>
         </div>
         {history.isError ? <Alert tone="error" title="Gagal memuat riwayat">{getErrorMessage(history.error)}</Alert> : null}
-        <DataTable columns={columns} rows={history.data ?? []} rowKey={(r) => `${r.kind}-${r.code}-${r.date}`} isLoading={history.isPending} caption="Riwayat kunjungan" emptyTitle="Belum ada riwayat" emptyDescription="Riwayat booking dan antreanmu akan muncul di sini." />
+        <DataTable columns={columns} rows={history.data ?? []} rowKey={(r) => `${r.kind}-${r.code}-${r.date}`} isLoading={history.isPending} caption="Riwayat kunjungan" emptyTitle="Belum ada riwayat" emptyDescription="Riwayat booking dan antreanmu akan muncul di sini." emptyHeadingLevel="h3" />
       </Card>
     </div>
   );

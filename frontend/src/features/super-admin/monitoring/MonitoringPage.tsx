@@ -124,7 +124,7 @@ export default function MonitoringPage() {
       header: "Deskripsi",
       render: (row) => (
         <span className={styles.description}>
-          {row.description ?? "—"}
+          {row.description ?? "-"}
         </span>
       ),
     },

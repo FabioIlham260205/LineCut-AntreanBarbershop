@@ -65,7 +65,7 @@
 }
 
 .tipCard {
-  background: linear-gradient(145deg, var(--gold-soft), var(--paper) 75%);
+  background: var(--gold-tint);
 }
 
 .tip {

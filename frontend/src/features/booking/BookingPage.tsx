@@ -6,6 +6,8 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { createBooking } from "@/features/booking/api";
 import { BookingForm } from "@/features/booking/components/BookingForm";
 import { getErrorMessage } from "@/lib/api/client";
+import { useServices } from "@/features/catalog/hooks";
+import { useBarbershop } from "@/hooks/useBarbershop";
 import { setBookingTrackingCode, setLastBookingCode } from "@/lib/storage";
 import type { BookingFormValues } from "@/lib/validators/booking";
 import styles from "./BookingPage.module.css";
@@ -13,6 +15,18 @@ import styles from "./BookingPage.module.css";
 export default function BookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const barbershopQuery = useBarbershop();
+  const servicesQuery = useServices();
+
+  const services = servicesQuery.data ?? [];
+  const durations = services.map((service) => service.durationMinutes);
+  const durationLabel =
+    durations.length === 0
+      ? "Sesuai layanan"
+      : Math.min(...durations) === Math.max(...durations)
+        ? `${durations[0]} menit`
+        : `${Math.min(...durations)} - ${Math.max(...durations)} menit`;
+  const branchName = barbershopQuery.data?.barbershop.name ?? "LineCut Antrean Barbershop";
 
   const mutation = useMutation({
     mutationFn: createBooking,
@@ -60,11 +74,11 @@ export default function BookingPage() {
             <ul className={styles.list}>
               <li>
                 <span>Durasi layanan</span>
-                <strong>± 20 menit</strong>
+                <strong>{durationLabel}</strong>
               </li>
               <li>
                 <span>Lokasi</span>
-                <strong>LineCut Antrean Barbershop</strong>
+                <strong>{branchName}</strong>
               </li>
               <li>
                 <span>Pembayaran</span>

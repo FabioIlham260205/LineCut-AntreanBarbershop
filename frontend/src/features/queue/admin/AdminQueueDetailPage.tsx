@@ -65,7 +65,7 @@ function sourceLabel(source: AdminQueueDetail["source"]): string {
 }
 
 function timeOrDash(iso: string | null): string {
-  return iso ? formatClockId(iso) : "—";
+  return iso ? formatClockId(iso) : "-";
 }
 
 function Row({ label, value }: { label: string; value: string }) {
@@ -88,13 +88,13 @@ function DetailCard({ queue }: { queue: AdminQueueDetail }) {
       <Row label="Durasi" value={`${queue.service.durationMinutes} menit`} />
       <Row label="Harga" value={formatRupiah(queue.service.price)} />
       <Row label="Barber" value={queue.barber?.name ?? "Belum ditentukan"} />
-      <Row label="Kursi" value={queue.barber?.chairNumber ? `Kursi ${queue.barber.chairNumber}` : "—"} />
+      <Row label="Kursi" value={queue.barber?.chairNumber ? `Kursi ${queue.barber.chairNumber}` : "-"} />
       <Row label="Tanggal antrean" value={formatDateId(queue.queueDate)} />
       <Row label="Nomor antrean" value={String(queue.queueNumber)} />
-      <Row label="Estimasi mulai" value={queue.estimatedStartAt ? formatClockId(queue.estimatedStartAt) : "—"} />
-      <Row label="Kode booking" value={queue.booking?.bookingCode ?? "—"} />
+      <Row label="Estimasi mulai" value={queue.estimatedStartAt ? formatClockId(queue.estimatedStartAt) : "-"} />
+      <Row label="Kode booking" value={queue.booking?.bookingCode ?? "-"} />
       <Row label="Jumlah panggilan" value={`${queue.callCount} kali`} />
-      <Row label="Catatan" value={queue.notes ?? "—"} />
+      <Row label="Catatan" value={queue.notes ?? "-"} />
     </dl>
   );
 }
@@ -114,7 +114,7 @@ function Timeline({ events }: { events: AdminQueueEvent[] }) {
               <strong>{EVENT_LABEL[event.action] ?? event.action}</strong>
               <time dateTime={event.createdAt}>{formatDateTimeId(event.createdAt)}</time>
             </div>
-            <p>{event.description ?? "—"}</p>
+            <p>{event.description ?? "-"}</p>
             <span className={styles.actor}>
               {event.actorName ?? event.actorType}
               {event.category === "NOTIFICATION" ? " · Notifikasi" : ""}
@@ -155,7 +155,7 @@ export default function AdminQueueDetailPage() {
           </p>
         </div>
         <Link className={styles.back} to="/admin/queue">
-          ← Kembali ke daftar
+          Kembali ke daftar
         </Link>
       </header>
 
@@ -205,7 +205,7 @@ export default function AdminQueueDetailPage() {
                 <strong>
                   {queue.estimatedStartAt
                     ? formatClockId(queue.estimatedStartAt)
-                    : "—"}
+                    : "-"}
                 </strong>
               </div>
             </div>

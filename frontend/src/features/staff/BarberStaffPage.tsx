@@ -253,7 +253,7 @@ export default function BarberStaffPage() {
       align: "center" as const,
       width: "5rem",
       render: (barber: AdminBarber) =>
-        barber.chairNumber ? `#${barber.chairNumber}` : "—",
+        barber.chairNumber ? `#${barber.chairNumber}` : "-",
     },
     {
       key: "rating",
@@ -340,7 +340,7 @@ export default function BarberStaffPage() {
       key: "shift",
       header: "Shift",
       render: (member: StaffMember) => (
-        <span className={styles.schedule}>{member.shift ?? "—"}</span>
+        <span className={styles.schedule}>{member.shift ?? "-"}</span>
       ),
     },
     {
@@ -422,21 +422,21 @@ export default function BarberStaffPage() {
         <div className={styles.stat}>
           <p className={styles.statLabel}>Total barber</p>
           <strong className={styles.statValue}>
-            {barbersQuery.isPending ? "—" : barbers.length}
+            {barbersQuery.isPending ? "-" : barbers.length}
           </strong>
           <span className={styles.statHint}>{activeBarbers} aktif</span>
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Staff operasional</p>
           <strong className={styles.statValue}>
-            {staffQuery.isPending ? "—" : staffOnly.length}
+            {staffQuery.isPending ? "-" : staffOnly.length}
           </strong>
           <span className={styles.statHint}>{activeStaff} aktif</span>
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Akun admin</p>
           <strong className={styles.statValue}>
-            {staffQuery.isPending ? "—" : admins.length}
+            {staffQuery.isPending ? "-" : admins.length}
           </strong>
           <span className={styles.statHint}>Dikelola Super Admin</span>
         </div>

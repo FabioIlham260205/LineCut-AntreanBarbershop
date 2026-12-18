@@ -28,8 +28,8 @@
   flex-direction: column;
   width: 264px;
   padding: 1.35rem 1rem 1.1rem;
-  background: #17212b;
-  color: #f4efe6;
+  background: var(--console-bg);
+  color: var(--console-ink);
   overflow-y: auto;
 }
 
@@ -47,7 +47,7 @@
   height: 2.3rem;
   border: 1px solid rgba(216, 195, 165, 0.55);
   border-radius: 10px;
-  color: #d8c3a5;
+  color: var(--console-gold);
   font-family: var(--font-display);
   font-size: 0.9rem;
   font-weight: 700;
@@ -108,7 +108,7 @@
 
 .navLinkActive {
   background: rgba(216, 195, 165, 0.16);
-  color: #fdf8ef;
+  color: var(--console-ink-strong);
   font-weight: 700;
 }
 
@@ -120,7 +120,7 @@
 }
 
 .navLinkActive .navDot {
-  background: #d8c3a5;
+  background: var(--console-gold);
 }
 
 .consoleSwitch {
@@ -128,7 +128,7 @@
   padding: 0.6rem 0.7rem;
   border: 1px dashed rgba(216, 195, 165, 0.42);
   border-radius: var(--radius-sm);
-  color: #d8c3a5;
+  color: var(--console-gold);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -189,6 +189,7 @@
 .body {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 100svh;
   margin-left: 264px;
 }
@@ -202,20 +203,19 @@
   gap: 0.9rem;
   padding: 0.8rem clamp(1rem, 3vw, 2.25rem);
   border-bottom: 1px solid var(--line);
-  background: rgba(245, 239, 227, 0.92);
-  backdrop-filter: blur(10px);
+  background: rgba(245, 239, 227, 0.97);
 }
 
 .menuButton {
   display: none;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--paper-strong);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .topbarTitle {
@@ -238,6 +238,7 @@
 .main {
   flex: 1;
   width: 100%;
+  min-width: 0;
   max-width: 1280px;
   padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1rem, 3vw, 2.25rem) 3rem;
 }

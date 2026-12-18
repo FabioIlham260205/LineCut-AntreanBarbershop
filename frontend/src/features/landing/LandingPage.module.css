@@ -129,6 +129,23 @@
   text-transform: uppercase;
 }
 
+.liveTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.liveDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--green);
+  border-radius: 999px;
+}
+
 .ticketLabel {
   margin-top: 1rem;
   color: var(--ink-muted);
@@ -259,51 +276,80 @@
   padding-block: clamp(3rem, 7vw, 5rem) 0;
 }
 
+.flowLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.flowIntro {
+  padding-top: 0.35rem;
+}
+
 .sectionTitle {
-  max-width: 18ch;
+  max-width: 15ch;
   margin-top: 0.5rem;
-  font-size: clamp(2rem, 4vw, 3rem);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+}
+
+.flowLead {
+  max-width: 30ch;
+  margin-top: 0.85rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
 }
 
 .steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
   padding: 0;
-  margin: 2rem 0 0;
+  margin: 0;
   list-style: none;
-  counter-reset: step;
 }
 
 .step {
-  padding: 1.35rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.15rem 1.25rem;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
+}
+
+.stepLead {
+  border-color: var(--line-strong);
   box-shadow: var(--shadow-sm);
 }
 
 .stepNumber {
   display: grid;
   place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  color: var(--ink);
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--gold-ink);
   background: var(--gold-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-family: var(--font-display);
+  font-size: 0.9rem;
   font-weight: 700;
 }
 
+.stepBody {
+  min-width: 0;
+}
+
 .stepTitle {
-  margin-top: 0.9rem;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .stepDescription {
-  margin-top: 0.4rem;
+  margin-top: 0.3rem;
   color: var(--ink-soft);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .ctaPanel {
@@ -314,10 +360,8 @@
   gap: 1.5rem;
   margin-top: clamp(3rem, 7vw, 5rem);
   padding: clamp(1.5rem, 4vw, 2.75rem);
-  color: #f5efe3;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(201, 147, 54, 0.25), transparent 22rem),
-    var(--ink);
+  color: var(--cream);
+  background: var(--ink);
   border-radius: var(--radius-lg);
 }
 
@@ -352,7 +396,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .steps {
+  .flowLayout {
     grid-template-columns: 1fr;
   }
 }

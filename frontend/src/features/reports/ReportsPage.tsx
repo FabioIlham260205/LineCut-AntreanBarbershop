@@ -60,7 +60,7 @@ export default function ReportsPage() {
       render: (row) => (
         <div className={styles.stack}>
           <strong>{row.name}</strong>
-          <span>Kursi {row.chairNumber ?? "—"}</span>
+          <span>Kursi {row.chairNumber ?? "-"}</span>
         </div>
       ),
     },
@@ -127,7 +127,7 @@ export default function ReportsPage() {
         <div className={styles.rangeNote}>
           <span>Periode aktif</span>
           <strong>
-            {from ? formatShortDateId(from) : "—"} – {to ? formatShortDateId(to) : "—"}
+            {from ? formatShortDateId(from) : "-"} - {to ? formatShortDateId(to) : "-"}
           </strong>
         </div>
       </Card>
@@ -179,6 +179,7 @@ export default function ReportsPage() {
               rowKey={(row) => row.barberId}
               emptyTitle="Belum ada data barber"
               emptyDescription="Tambahkan barber atau pilih rentang tanggal lain."
+              emptyHeadingLevel="h3"
             />
           </Card>
         </>

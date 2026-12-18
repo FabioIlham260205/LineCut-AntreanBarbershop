@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { useBarbershop } from "@/hooks/useBarbershop";
 import { getErrorMessage } from "@/lib/api/client";
 import { forgotPassword } from "@/lib/auth/auth-api";
-import styles from "./ForgotPasswordPage.module.css";
+import styles from "@/features/auth/AuthPage.module.css";
 
 const schema = z.object({
   email: z.string().trim().email("Format email belum benar."),
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className={styles.page}>
-      <aside className={styles.brandPanel}>
+      <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}><span className={styles.mark} aria-hidden="true">LC</span><span><strong>LineCut</strong><small>Antrean Barbershop</small></span></Link>
           <p className={styles.eyebrow}>Akun pelanggan</p>
@@ -53,29 +53,34 @@ export default function ForgotPasswordPage() {
           <strong>{branch?.name ?? "LineCut Barbershop"}</strong>
           <p>{branch?.address ?? ""}</p>
         </div>
-      </aside>
-      <main className={styles.formArea}>
-        <div className={styles.card}>
-          <p className={styles.eyebrow}>Reset kata sandi</p>
-          <h2 className={styles.cardTitle}>Lupa kata sandi</h2>
-          <p className={styles.cardLead}>Masukkan email akunmu.</p>
-          {sent ? (
-            <Alert tone="success" title="Permintaan diterima">
-              Jika email terdaftar, tautan reset kata sandi akan dikirim. Cek inbox kamu.
-            </Alert>
-          ) : (
-            <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-              <Input label="Email" type="email" autoComplete="email" placeholder="nama@email.com" required error={errors.email?.message} {...register("email")} />
-              {formError ? <Alert tone="error" title="Gagal mengirim">{formError}</Alert> : null}
-              <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Kirim tautan reset</Button>
-            </form>
-          )}
-          <div className={styles.footer}>
-            <Link to="/login" className={styles.backLink}>Kembali ke masuk</Link>
-            <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+      </header>
+      <div className={styles.rightColumn}>
+        <main className={styles.formArea}>
+          <div className={styles.card}>
+            <p className={styles.eyebrow}>Reset kata sandi</p>
+            <h2 className={styles.cardTitle}>Lupa kata sandi</h2>
+            <p className={styles.cardLead}>Masukkan email akunmu.</p>
+            {sent ? (
+              <Alert tone="success" title="Permintaan diterima">
+                Jika email terdaftar, tautan reset kata sandi akan dikirim. Cek inbox kamu.
+              </Alert>
+            ) : (
+              <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+                <Input label="Email" type="email" autoComplete="email" placeholder="nama@email.com" required error={errors.email?.message} {...register("email")} />
+                {formError ? <Alert tone="error" title="Gagal mengirim">{formError}</Alert> : null}
+                <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Kirim tautan reset</Button>
+              </form>
+            )}
+            <div className={styles.footer}>
+              <Link to="/login" className={styles.backLink}>Kembali ke masuk</Link>
+              <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+        <footer className={styles.pageFooter}>
+          LineCut Antrean Barbershop
+        </footer>
+      </div>
     </div>
   );
 }

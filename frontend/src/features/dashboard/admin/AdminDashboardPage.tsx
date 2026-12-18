@@ -217,7 +217,11 @@ export default function AdminDashboardPage() {
               <div className={styles.panelHeader}>
                 <div>
                   <h2 className={styles.panelTitle}>Antrean per jam</h2>
-                  <p className={styles.panelHint}>Akumulasi 10.00–21.00 WIB</p>
+                  <p className={styles.panelHint}>
+                    {data.hourly.length > 0
+                      ? `Akumulasi ${data.hourly[0].hour}-${data.hourly[data.hourly.length - 1].hour} WIB`
+                      : "Distribusi per jam"}
+                  </p>
                 </div>
                 <Badge tone="gold">{data.hourly.reduce((total, point) => total + point.bookings + point.walkIns, 0)} antrean</Badge>
               </div>
@@ -244,7 +248,7 @@ export default function AdminDashboardPage() {
                       <div className={styles.barberCopy}>
                         <strong>{barber.name}</strong>
                         <span>
-                          Kursi {barber.chairNumber ?? "—"} · {barber.specialty ?? "Barber"}
+                          Kursi {barber.chairNumber ?? "-"} · {barber.specialty ?? "Barber"}
                         </span>
                       </div>
                       {barber.status === "DILAYANI" && barber.currentQueueCode ? (
@@ -274,6 +278,7 @@ export default function AdminDashboardPage() {
                 rowKey={(row) => row.queue.id}
                 emptyTitle="Tidak ada antrean menunggu"
                 emptyDescription="Semua antrean hari ini sudah dipanggil atau selesai."
+                emptyHeadingLevel="h3"
               />
             </Card>
 

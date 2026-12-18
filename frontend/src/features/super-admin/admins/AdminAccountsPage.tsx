@@ -97,7 +97,7 @@ export default function AdminAccountsPage() {
       key: "shift",
       header: "Shift",
       render: (admin: SuperAdminRow) => (
-        <span className={styles.muted}>{admin.shift ?? "—"}</span>
+        <span className={styles.muted}>{admin.shift ?? "-"}</span>
       ),
     },
     {
@@ -179,21 +179,21 @@ export default function AdminAccountsPage() {
         <div className={styles.stat}>
           <p className={styles.statLabel}>Total admin</p>
           <strong className={styles.statValue}>
-            {adminsQuery.isPending ? "—" : admins.length}
+            {adminsQuery.isPending ? "-" : admins.length}
           </strong>
           <span className={styles.statHint}>{activeCount} aktif</span>
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Admin nonaktif</p>
           <strong className={styles.statValue}>
-            {adminsQuery.isPending ? "—" : admins.length - activeCount}
+            {adminsQuery.isPending ? "-" : admins.length - activeCount}
           </strong>
           <span className={styles.statHint}>Tidak bisa masuk konsol</span>
         </div>
         <div className={styles.stat}>
           <p className={styles.statLabel}>Aksi hari ini</p>
           <strong className={styles.statValue}>
-            {adminsQuery.isPending ? "—" : actionsToday}
+            {adminsQuery.isPending ? "-" : actionsToday}
           </strong>
           <span className={styles.statHint}>Dari seluruh admin</span>
         </div>

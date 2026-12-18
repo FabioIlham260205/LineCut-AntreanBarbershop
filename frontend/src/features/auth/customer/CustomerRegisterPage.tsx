@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { useBarbershop } from "@/hooks/useBarbershop";
 import { getErrorMessage } from "@/lib/api/client";
 import { homePathForRole, useAuth } from "@/lib/auth";
-import styles from "./CustomerRegisterPage.module.css";
+import styles from "@/features/auth/AuthPage.module.css";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter."),
@@ -47,7 +47,7 @@ export default function CustomerRegisterPage() {
 
   return (
     <div className={styles.page}>
-      <aside className={styles.brandPanel}>
+      <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}><span className={styles.mark} aria-hidden="true">LC</span><span><strong>LineCut</strong><small>Antrean Barbershop</small></span></Link>
           <p className={styles.eyebrow}>Akun pelanggan</p>
@@ -59,26 +59,31 @@ export default function CustomerRegisterPage() {
           <strong>{branch?.name ?? "LineCut Barbershop"}</strong>
           <p>{branch?.address ?? ""}</p>
         </div>
-      </aside>
-      <main className={styles.formArea}>
-        <div className={styles.card}>
-          <p className={styles.eyebrow}>Daftar</p>
-          <h2 className={styles.cardTitle}>Buat akun pelanggan</h2>
-          <p className={styles.cardLead}>Isi data di bawah untuk membuat akun.</p>
-          <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-            <Input label="Nama lengkap" placeholder="Nama kamu" required error={errors.name?.message} {...register("name")} />
-            <Input label="Nomor HP" placeholder="08..." required error={errors.phone?.message} {...register("phone")} />
-            <Input label="Email" type="email" autoComplete="email" placeholder="nama@email.com" required error={errors.email?.message} {...register("email")} />
-            <Input label="Kata sandi" type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" required error={errors.password?.message} {...register("password")} />
-            {formError ? <Alert tone="error" title="Gagal mendaftar">{formError}</Alert> : null}
-            <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Daftar</Button>
-          </form>
-          <div className={styles.footer}>
-            <Link to="/login" className={styles.backLink}>Sudah punya akun? Masuk</Link>
-            <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+      </header>
+      <div className={styles.rightColumn}>
+        <main className={styles.formArea}>
+          <div className={styles.card}>
+            <p className={styles.eyebrow}>Daftar</p>
+            <h2 className={styles.cardTitle}>Buat akun pelanggan</h2>
+            <p className={styles.cardLead}>Isi data di bawah untuk membuat akun.</p>
+            <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
+              <Input label="Nama lengkap" placeholder="Nama kamu" required error={errors.name?.message} {...register("name")} />
+              <Input label="Nomor HP" placeholder="08..." required error={errors.phone?.message} {...register("phone")} />
+              <Input label="Email" type="email" autoComplete="email" placeholder="nama@email.com" required error={errors.email?.message} {...register("email")} />
+              <Input label="Kata sandi" type="password" autoComplete="new-password" placeholder="Minimal 6 karakter" required error={errors.password?.message} {...register("password")} />
+              {formError ? <Alert tone="error" title="Gagal mendaftar">{formError}</Alert> : null}
+              <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Daftar</Button>
+            </form>
+            <div className={styles.footer}>
+              <Link to="/login" className={styles.backLink}>Sudah punya akun? Masuk</Link>
+              <Link to="/" className={styles.backLink}>Kembali ke beranda</Link>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+        <footer className={styles.pageFooter}>
+          LineCut Antrean Barbershop
+        </footer>
+      </div>
     </div>
   );
 }

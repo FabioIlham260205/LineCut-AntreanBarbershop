@@ -11,7 +11,7 @@ import { useBarbershop } from "@/hooks/useBarbershop";
 import { getErrorMessage } from "@/lib/api/client";
 import { homePathForRole, useAuth } from "@/lib/auth";
 import { ROLE_LABELS } from "@/types/auth";
-import styles from "./AdminLoginPage.module.css";
+import styles from "@/features/auth/AuthPage.module.css";
 
 const loginSchema = z.object({
   email: z
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
 
   return (
     <div className={styles.page}>
-      <aside className={styles.brandPanel}>
+      <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}>
             <span className={styles.mark} aria-hidden="true">
@@ -91,81 +91,86 @@ export default function AdminLoginPage() {
           <p>{branch?.address ?? "Jl. Kemang Raya No. 48, Jakarta Selatan"}</p>
           <p>{branch?.phone ?? "(021) 719-4820"}</p>
         </div>
-      </aside>
+      </header>
 
-      <main className={styles.formArea}>
-        <div className={styles.card}>
-          <p className={styles.eyebrow}>Masuk akun</p>
-          <h2 className={styles.cardTitle}>Masuk ke Konsol Admin</h2>
-          <p className={styles.cardLead}>
-            Gunakan email dan kata sandi akun staf LineCut.
-          </p>
+      <div className={styles.rightColumn}>
+        <main className={styles.formArea}>
+          <div className={styles.card}>
+            <p className={styles.eyebrow}>Masuk akun</p>
+            <h2 className={styles.cardTitle}>Masuk ke Konsol Admin</h2>
+            <p className={styles.cardLead}>
+              Gunakan email dan kata sandi akun staf LineCut.
+            </p>
 
-          <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
-            <Input
-              label="Email"
-              type="email"
-              autoComplete="username"
-              placeholder="nama@linecut.id"
-              required
-              error={errors.email?.message}
-              {...register("email")}
-            />
-
-            <div className={styles.passwordField}>
+            <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
               <Input
-                label="Kata sandi"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder="Masukkan kata sandi"
+                label="Email"
+                type="email"
+                autoComplete="username"
+                placeholder="nama@linecut.id"
                 required
-                error={errors.password?.message}
-                {...register("password")}
+                error={errors.email?.message}
+                {...register("email")}
               />
-              <button
-                type="button"
-                className={styles.showButton}
-                onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-              >
-                {showPassword ? "Sembunyikan" : "Tampilkan"}
-              </button>
-            </div>
 
-            {formError ? (
-              <Alert tone="error" title="Gagal masuk">
-                {formError}
-              </Alert>
+              <div className={styles.passwordField}>
+                <Input
+                  label="Kata sandi"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Masukkan kata sandi"
+                  required
+                  error={errors.password?.message}
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  className={styles.showButton}
+                  onClick={() => setShowPassword((current) => !current)}
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                >
+                  {showPassword ? "Sembunyikan" : "Tampilkan"}
+                </button>
+              </div>
+
+              {formError ? (
+                <Alert tone="error" title="Gagal masuk">
+                  {formError}
+                </Alert>
+              ) : null}
+
+              <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
+                Masuk
+              </Button>
+            </form>
+
+            {import.meta.env.VITE_USE_MOCK === "true" ? (
+              <div className={styles.demo}>
+                <p className={styles.demoTitle}>Akun demo (mock)</p>
+                <p>
+                  Super Admin: <code>owner@linecut.id</code> / <code>Owner123!</code>
+                </p>
+                <p>
+                  Admin: <code>andi.admin@linecut.id</code> / <code>Admin123!</code>
+                </p>
+                <p>
+                  Staff: <code>rina.staff@linecut.id</code> / <code>Admin123!</code>
+                </p>
+              </div>
             ) : null}
 
-            <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>
-              Masuk
-            </Button>
-          </form>
-
-          {import.meta.env.VITE_USE_MOCK === "true" ? (
-            <div className={styles.demo}>
-              <p className={styles.demoTitle}>Akun demo (mock)</p>
-              <p>
-                Super Admin: <code>owner@linecut.id</code> / <code>Owner123!</code>
-              </p>
-              <p>
-                Admin: <code>andi.admin@linecut.id</code> / <code>Admin123!</code>
-              </p>
-              <p>
-                Staff: <code>rina.staff@linecut.id</code> / <code>Admin123!</code>
-              </p>
+            <div className={styles.footer}>
+              <Link to="/" className={styles.backLink}>
+                Kembali ke halaman pelanggan
+              </Link>
+              <Badge tone="neutral">{ROLE_LABELS.ADMIN} · {ROLE_LABELS.STAFF} · {ROLE_LABELS.SUPER_ADMIN}</Badge>
             </div>
-          ) : null}
-
-          <div className={styles.footer}>
-            <Link to="/" className={styles.backLink}>
-              ← Kembali ke halaman pelanggan
-            </Link>
-            <Badge tone="neutral">{ROLE_LABELS.ADMIN} · {ROLE_LABELS.STAFF} · {ROLE_LABELS.SUPER_ADMIN}</Badge>
           </div>
-        </div>
-      </main>
+        </main>
+        <footer className={styles.pageFooter}>
+          LineCut Konsol Operasional
+        </footer>
+      </div>
     </div>
   );
 }

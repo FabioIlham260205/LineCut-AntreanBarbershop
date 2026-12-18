@@ -1,23 +1,34 @@
 import { Link } from "react-router-dom";
+import { useBarbershop } from "@/hooks/useBarbershop";
 import styles from "./Footer.module.css";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
+  const { data } = useBarbershop();
+  const monFri = data?.operatingHours.monFri;
+  const satSun = data?.operatingHours.satSun;
+
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.grid}`}>
         <div>
           <p className={styles.brand}>LineCut</p>
           <p className={styles.tagline}>
-            Antrean barbershop yang rapi, transparan, dan tanpa drama menunggu.
+            Antrean barbershop yang rapi, transparan, dan bisa dipantau dari HP.
           </p>
         </div>
 
         <div>
           <p className={styles.heading}>Jam Buka</p>
-          <p className={styles.line}>Senin – Sabtu · 09.00 – 20.00</p>
-          <p className={styles.line}>Minggu · 10.00 – 18.00</p>
+          <p className={styles.line}>
+            Senin - Jumat ·{" "}
+            {monFri ? `${monFri.open} - ${monFri.close} WIB` : "09.00 - 20.00 WIB"}
+          </p>
+          <p className={styles.line}>
+            Sabtu - Minggu ·{" "}
+            {satSun ? `${satSun.open} - ${satSun.close} WIB` : "09.00 - 20.00 WIB"}
+          </p>
         </div>
 
         <div>
@@ -31,8 +42,8 @@ export function Footer() {
       </div>
 
       <div className={`container ${styles.bottom}`}>
-        <p>© {CURRENT_YEAR} LineCut Antrean Barbershop.</p>
-        <p>Satu cabang, satu layanan: potong rambut.</p>
+        <p>© {CURRENT_YEAR} {data?.barbershop.name ?? "LineCut Antrean Barbershop"}.</p>
+        <p>{data?.barbershop.address ?? "Booking & antrean barbershop langsung dari HP."}</p>
       </div>
     </footer>
   );

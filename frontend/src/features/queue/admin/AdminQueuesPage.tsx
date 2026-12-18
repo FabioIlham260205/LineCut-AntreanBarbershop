@@ -151,7 +151,7 @@ export default function AdminQueuesPage() {
       width: "14rem",
       render: (row) => {
         const quickActions = actionsFor(row);
-        if (quickActions.length === 0) return <span className={styles.muted}>—</span>;
+        if (quickActions.length === 0) return <span className={styles.muted}>-</span>;
 
         return (
           <div className={styles.actions}>

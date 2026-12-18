@@ -4,7 +4,7 @@
   justify-content: center;
   gap: 0.55rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.1;
@@ -39,7 +39,7 @@
 }
 
 .primary:not(:disabled):hover {
-  background: #342a23;
+  background: var(--ink-hover);
 }
 
 .secondary {
@@ -50,7 +50,7 @@
 
 .secondary:not(:disabled):hover {
   border-color: var(--gold);
-  background: #fff;
+  background: var(--paper-strong);
 }
 
 .ghost {
@@ -64,12 +64,12 @@
 }
 
 .danger {
-  color: #fff;
+  color: var(--paper-strong);
   background: var(--red);
 }
 
 .danger:not(:disabled):hover {
-  background: #8c2e23;
+  background: var(--red-hover);
 }
 
 .fullWidth {

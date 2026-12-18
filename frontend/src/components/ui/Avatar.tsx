@@ -19,7 +19,15 @@ function initialsOf(name: string): string {
   return `${words[0][0]}${words[words.length - 1][0]}`.toUpperCase();
 }
 
+const SIZE_PX: Record<AvatarSize, number> = {
+  sm: 30,
+  md: 38,
+  lg: 50,
+};
+
 export function Avatar({ name, src, size = "md", className }: AvatarProps) {
+  const dimension = SIZE_PX[size];
+
   return (
     <span
       className={cn(styles.avatar, styles[size], className)}
@@ -27,7 +35,18 @@ export function Avatar({ name, src, size = "md", className }: AvatarProps) {
       aria-label={name}
       role="img"
     >
-      {src ? <img className={styles.image} src={src} alt="" loading="lazy" /> : initialsOf(name)}
+      {src ? (
+        <img
+          className={styles.image}
+          src={src}
+          alt=""
+          width={dimension}
+          height={dimension}
+          loading="lazy"
+        />
+      ) : (
+        initialsOf(name)
+      )}
     </span>
   );
 }

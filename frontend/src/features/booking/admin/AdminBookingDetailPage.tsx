@@ -98,7 +98,7 @@ export default function AdminBookingDetailPage() {
           <h1 className={styles.title}>Detail Booking</h1>
           <p className={styles.lead}>Lihat informasi booking dan lakukan aksi operasional.</p>
         </div>
-        <Link className={styles.back} to="/admin/bookings">← Kembali ke daftar</Link>
+        <Link className={styles.back} to="/admin/bookings">Kembali ke daftar</Link>
       </header>
 
       {query.isLoading ? (

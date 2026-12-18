@@ -124,7 +124,7 @@ export default function AdminDetailPage() {
   return (
     <div className={styles.page}>
       <Link to="/super-admin/admins" className={styles.backLink}>
-        <span aria-hidden="true">←</span> Daftar admin
+        Kembali ke daftar admin
       </Link>
 
       <header className={styles.header}>

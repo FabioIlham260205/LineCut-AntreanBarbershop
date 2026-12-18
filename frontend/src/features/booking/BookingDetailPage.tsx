@@ -114,7 +114,7 @@ export default function BookingDetailPage() {
         : booking.status === "SELESAI" ||
             booking.status === "DIBATALKAN" ||
             booking.status === "NO_SHOW"
-          ? "—"
+          ? "-"
           : booking.position <= 1
             ? "Giliranmu"
             : `${booking.position} lagi`;
@@ -151,7 +151,7 @@ export default function BookingDetailPage() {
           <div className={styles.queueRow}>
             <div>
               <p className={styles.label}>Nomor antrean</p>
-              <p className={styles.queueNumber}>{booking.queueNumber ?? "—"}</p>
+              <p className={styles.queueNumber}>{booking.queueNumber ?? "-"}</p>
             </div>
             <div className={styles.positionBox}>
               <p className={styles.label}>Posisi</p>

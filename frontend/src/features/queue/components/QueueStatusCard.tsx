@@ -22,7 +22,7 @@ export function QueueStatusCard({ queue, isFetching }: QueueStatusCardProps) {
       : queue.status === "DIPANGGIL"
         ? "Segera ke barber"
         : isFinal
-          ? "—"
+          ? "-"
           : queue.position <= 1
             ? "Giliranmu"
             : `${queue.position} antrean lagi`;

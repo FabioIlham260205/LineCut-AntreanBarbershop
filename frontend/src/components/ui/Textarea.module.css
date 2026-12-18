@@ -37,17 +37,18 @@
 
 .control:focus {
   border-color: var(--gold);
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(201, 147, 54, 0.18);
 }
 
 .control::placeholder {
-  color: #a89c90;
+  color: var(--placeholder);
 }
 
 .invalid {
   border-color: var(--red);
-  background: #fff8f7;
+  background: var(--invalid-bg);
 }
 
 .invalid:focus {

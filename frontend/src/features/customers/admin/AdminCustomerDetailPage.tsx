@@ -40,7 +40,7 @@ export default function AdminCustomerDetailPage() {
           <h1 className={styles.title}>Detail Customer</h1>
           <p className={styles.lead}>Informasi pelanggan dan riwayat booking terakhir.</p>
         </div>
-        <Link className={styles.back} to="/admin/customers">← Kembali ke daftar</Link>
+        <Link className={styles.back} to="/admin/customers">Kembali ke daftar</Link>
       </header>
 
       {query.isLoading ? (

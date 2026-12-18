@@ -19,6 +19,12 @@
     border-color 160ms ease;
 }
 
+.track::after {
+  position: absolute;
+  inset: -10px -4px;
+  content: "";
+}
+
 .track:disabled {
   opacity: 0.5;
 }
