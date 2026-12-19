@@ -15,9 +15,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={cn("container", styles.inner)}>
         <NavLink to="/" className={styles.brand} aria-label="LineCut, kembali ke beranda">
-          <span className={styles.mark} aria-hidden="true">
-            LC
-          </span>
+          <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={42} height={42} />
           <span className={styles.brandText}>
             <strong>LineCut</strong>
             <small>Antrean Barbershop</small>

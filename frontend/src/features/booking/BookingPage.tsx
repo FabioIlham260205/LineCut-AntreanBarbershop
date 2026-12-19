@@ -26,7 +26,7 @@ export default function BookingPage() {
       : Math.min(...durations) === Math.max(...durations)
         ? `${durations[0]} menit`
         : `${Math.min(...durations)} - ${Math.max(...durations)} menit`;
-  const branchName = barbershopQuery.data?.barbershop.name ?? "LineCut Antrean Barbershop";
+  const branchName = barbershopQuery.data?.barbershop.name ?? "Imam Babershop - Probolinggo";
 
   const mutation = useMutation({
     mutationFn: createBooking,

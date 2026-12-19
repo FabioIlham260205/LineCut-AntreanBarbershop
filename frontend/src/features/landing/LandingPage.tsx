@@ -50,8 +50,8 @@ export default function LandingPage() {
   const hoursLabel = branch
     ? `${branch.operatingHours.monFri.open} - ${branch.operatingHours.monFri.close} WIB`
     : "09.00 - 20.00 WIB";
-  const branchShort =
-    branch?.barbershop.name.replace(/^LineCut Barbershop\s*[-–—]\s*/i, "") ?? "Kemang Raya";
+  const shopName = branch?.barbershop.name ?? "Imam Babershop - Probolinggo";
+  const [shopTitle, shopCity] = shopName.split(/\s*[-–—]\s*/, 2);
 
   return (
     <div className={styles.page}>
@@ -135,9 +135,13 @@ export default function LandingPage() {
             )}
           </div>
           <div className={styles.stamp}>
-            Cabang
-            <br />
-            {branchShort}
+            {shopTitle}
+            {shopCity ? (
+              <>
+                <br />
+                {shopCity}
+              </>
+            ) : null}
           </div>
         </div>
       </section>

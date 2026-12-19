@@ -22,7 +22,7 @@ export default function SettingsPage() {
           <p className={styles.eyebrow}>Konsol Super Admin</p>
           <h1 className={styles.title}>Pengaturan</h1>
           <p className={styles.lead}>
-            Atur identitas cabang, jam operasional, aturan antrean, dan
+            Atur identitas barbershop, jam operasional, aturan antrean, dan
             preferensi notifikasi yang dipakai seluruh konsol.
           </p>
         </div>

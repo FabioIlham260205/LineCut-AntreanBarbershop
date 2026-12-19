@@ -42,8 +42,8 @@ export function Footer() {
       </div>
 
       <div className={`container ${styles.bottom}`}>
-        <p>© {CURRENT_YEAR} {data?.barbershop.name ?? "LineCut Antrean Barbershop"}.</p>
-        <p>{data?.barbershop.address ?? "Booking & antrean barbershop langsung dari HP."}</p>
+        <p>© {CURRENT_YEAR} {data?.barbershop.name ?? "Imam Babershop - Probolinggo"}.</p>
+        <p>{data?.barbershop.address ?? "Jl.A.A Maramis No 72"} · {data?.barbershop.phone ?? "089666831352"}</p>
       </div>
     </footer>
   );

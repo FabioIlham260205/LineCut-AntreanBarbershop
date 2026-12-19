@@ -405,7 +405,7 @@ export default function BarberStaffPage() {
           <p className={styles.eyebrow}>Manajemen tim</p>
           <h1 className={styles.title}>Barber &amp; Staff</h1>
           <p className={styles.lead}>
-            Atur barber yang melayani pelanggan serta akun staff yang membantu operasional cabang.
+            Atur barber yang melayani pelanggan serta akun staff yang membantu operasional barbershop.
           </p>
         </div>
 
@@ -505,7 +505,7 @@ export default function BarberStaffPage() {
             emptyDescription={
               term
                 ? "Coba kata kunci lain atau kosongkan pencarian."
-                : "Tambahkan akun staff untuk membantu operasional cabang."
+                : "Tambahkan akun staff untuk membantu operasional barbershop."
             }
             emptyAction={
               !readOnly && !term ? (

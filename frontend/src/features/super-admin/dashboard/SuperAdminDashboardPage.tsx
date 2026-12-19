@@ -28,7 +28,7 @@ const STAT_ITEMS: StatItem[] = [
   {
     key: "barbers",
     label: "Barber",
-    hint: "Terdaftar di cabang",
+    hint: "Terdaftar di barbershop",
     to: "/admin/barbers",
   },
   {
@@ -55,7 +55,7 @@ const QUICK_LINKS = [
   {
     to: "/super-admin/admins",
     title: "Manajemen admin",
-    description: "Tambah, ubah, atau nonaktifkan akun admin cabang.",
+    description: "Tambah, ubah, atau nonaktifkan akun admin barbershop.",
   },
   {
     to: "/super-admin/monitoring",
@@ -64,7 +64,7 @@ const QUICK_LINKS = [
   },
   {
     to: "/super-admin/settings",
-    title: "Pengaturan cabang",
+    title: "Pengaturan barbershop",
     description: "Atur jam operasional, aturan antrean, dan notifikasi.",
   },
 ];
@@ -98,7 +98,7 @@ export default function SuperAdminDashboardPage() {
       <PageHeader
         eyebrow="Konsol Super Admin"
         title="Dashboard"
-        description="Ringkasan seluruh data cabang dan aktivitas terbaru dalam satu tampilan."
+        description="Ringkasan seluruh data barbershop dan aktivitas terbaru dalam satu tampilan."
       />
 
       {query.isError && !data ? (
@@ -118,7 +118,7 @@ export default function SuperAdminDashboardPage() {
         query.isError ? null : <DashboardSkeleton />
       ) : (
         <>
-          <section className={styles.stats} aria-label="Total data cabang">
+          <section className={styles.stats} aria-label="Total data barbershop">
             {STAT_ITEMS.map((item) => (
               <Link to={item.to} className={styles.statLink} key={item.key}>
                 <Card className={styles.stat}>

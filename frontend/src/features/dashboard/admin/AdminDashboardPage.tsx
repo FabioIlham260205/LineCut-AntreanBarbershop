@@ -171,7 +171,7 @@ export default function AdminDashboardPage() {
       <PageHeader
         eyebrow="Konsol Admin"
         title="Ringkasan Operasional"
-        description="Pantau antrean, kapasitas barber, dan aktivitas cabang pada tanggal yang dipilih."
+        description="Pantau antrean, kapasitas barber, dan aktivitas barbershop pada tanggal yang dipilih."
         action={
           <div className={styles.dateField}>
             <Input
@@ -286,7 +286,7 @@ export default function AdminDashboardPage() {
               <div className={styles.panelHeader}>
                 <div>
                   <h2 className={styles.panelTitle}>Aktivitas terbaru</h2>
-                  <p className={styles.panelHint}>Delapan aksi terakhir di cabang</p>
+                  <p className={styles.panelHint}>Delapan aksi terakhir di barbershop</p>
                 </div>
               </div>
               {data.activity.length === 0 ? (

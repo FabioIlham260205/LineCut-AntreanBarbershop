@@ -57,7 +57,7 @@ export default function CustomerLoginPage() {
       <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}>
-            <span className={styles.mark} aria-hidden="true">LC</span>
+            <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={42} height={42} />
             <span><strong>LineCut</strong><small>Antrean Barbershop</small></span>
           </Link>
           <p className={styles.eyebrow}>Akun pelanggan</p>
@@ -65,10 +65,9 @@ export default function CustomerLoginPage() {
           <p className={styles.lead}>Gunakan email atau nomor HP yang terdaftar. Belum punya akun? Daftar sebentar saja.</p>
         </div>
         <div className={styles.branchCard}>
-          <p className={styles.branchLabel}>Cabang</p>
-          <strong>{branch?.name ?? "LineCut Barbershop"}</strong>
-          <p>{branch?.address ?? ""}</p>
-          <p>{branch?.phone ?? ""}</p>
+          <strong>{branch?.name ?? "Imam Babershop - Probolinggo"}</strong>
+          <p>{branch?.address ?? "Jl.A.A Maramis No 72"}</p>
+          <p>{branch?.phone ?? "089666831352"}</p>
         </div>
       </header>
 

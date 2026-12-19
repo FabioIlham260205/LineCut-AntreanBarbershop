@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
           </Link>
 
           <p className={styles.eyebrow}>Area staf</p>
-          <h1 className={styles.title}>Kelola antrean dan operasional cabang dari satu tempat.</h1>
+          <h1 className={styles.title}>Kelola antrean dan operasional barbershop dari satu tempat.</h1>
           <p className={styles.lead}>
             Masuk dengan akun staf yang diberikan admin. Setelah masuk, kamu diarahkan otomatis
             sesuai peran: Staff, Admin, atau Super Admin.
@@ -86,10 +86,9 @@ export default function AdminLoginPage() {
         </div>
 
         <div className={styles.branchCard}>
-          <p className={styles.branchLabel}>Cabang</p>
-          <strong>{branch?.name ?? "LineCut Barbershop - Kemang Raya"}</strong>
-          <p>{branch?.address ?? "Jl. Kemang Raya No. 48, Jakarta Selatan"}</p>
-          <p>{branch?.phone ?? "(021) 719-4820"}</p>
+          <strong>{branch?.name ?? "Imam Babershop - Probolinggo"}</strong>
+          <p>{branch?.address ?? "Jl.A.A Maramis No 72"}</p>
+          <p>{branch?.phone ?? "089666831352"}</p>
         </div>
       </header>
 

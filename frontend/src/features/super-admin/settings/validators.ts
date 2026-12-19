@@ -41,8 +41,8 @@ export const settingsFormSchema = z.object({
     name: z
       .string()
       .trim()
-      .min(1, "Nama cabang wajib diisi.")
-      .max(100, "Nama cabang maksimal 100 karakter."),
+      .min(1, "Nama barbershop wajib diisi.")
+      .max(100, "Nama barbershop maksimal 100 karakter."),
     address: z
       .string()
       .trim()

@@ -73,7 +73,7 @@ export function SettingsForm({
               01
             </span>
             <div>
-              <h2 className={styles.panelTitle}>Informasi cabang</h2>
+              <h2 className={styles.panelTitle}>Informasi barbershop</h2>
               <p className={styles.panelLead}>
                 Nama, alamat, dan kapasitas ini dipakai di halaman publik serta
                 konsol admin.
@@ -83,8 +83,8 @@ export function SettingsForm({
 
           <div className={styles.fields}>
             <Input
-              label="Nama cabang"
-              placeholder="LineCut Barbershop - Kemang Raya"
+              label="Nama barbershop"
+              placeholder="Imam Babershop - Probolinggo"
               required
               error={errors.barbershop?.name?.message}
               {...register("barbershop.name")}
@@ -92,7 +92,7 @@ export function SettingsForm({
             <Textarea
               label="Alamat"
               rows={2}
-              placeholder="Jl. Kemang Raya No. 48, Jakarta Selatan"
+              placeholder="Jl.A.A Maramis No 72"
               required
               error={errors.barbershop?.address?.message}
               {...register("barbershop.address")}
@@ -100,7 +100,7 @@ export function SettingsForm({
             <div className={styles.twoColumns}>
               <Input
                 label="Nomor telepon"
-                placeholder="(021) 719-4820"
+                placeholder="089666831352"
                 required
                 error={errors.barbershop?.phone?.message}
                 {...register("barbershop.phone")}

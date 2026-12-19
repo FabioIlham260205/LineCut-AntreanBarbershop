@@ -1,0 +1,17 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" role="img" aria-label="LineCut">
+  <defs>
+    <style>
+      .wordmark { font-family: 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif; font-size: 52px; font-weight: 700; letter-spacing: -0.5px; }
+    </style>
+  </defs>
+  <!-- mark -->
+  <g transform="translate(16,20) scale(1.25)">
+    <rect width="64" height="64" rx="16" fill="#191512"/>
+    <rect x="22" y="13" width="20" height="5" rx="2.5" fill="#C99336"/>
+    <rect x="22" y="46" width="20" height="5" rx="2.5" fill="#C99336"/>
+    <rect x="24.5" y="16" width="15" height="32" rx="7.5" fill="none" stroke="#F5EFE3" stroke-width="1.8"/>
+    <path d="M25 27l14-8M25 35l14-8M25 43l14-8M25 51l10-6" stroke="#C99336" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <!-- wordmark -->
+  <text class="wordmark" x="116" y="74" fill="#191512">Line<tspan fill="#7E560D">Cut</tspan></text>
+</svg>

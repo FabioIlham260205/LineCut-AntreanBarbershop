@@ -135,7 +135,7 @@ export function BarberForm({
         <legend className={styles.legend}>Jadwal kerja</legend>
         <p className={styles.scheduleHint}>
           Aktifkan hari kerja lalu atur jam mulai dan selesai. Belum ada hari aktif berarti jadwal
-          mengikuti jam operasional cabang.
+          mengikuti jam operasional barbershop.
         </p>
 
         {SCHEDULE_DAYS.map((day) => {

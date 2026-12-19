@@ -523,9 +523,9 @@ async function seed() {
     [
       "barbershop",
       {
-        name: "LineCut Barbershop — Kemang Raya",
-        address: "Jl. Kemang Raya No. 48, Bangka, Jakarta Selatan 12730",
-        phone: "(021) 719-4820",
+        name: "Imam Babershop - Probolinggo",
+        address: "Jl.A.A Maramis No 72",
+        phone: "089666831352",
         capacityChairs: 3,
       },
     ],
