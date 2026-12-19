@@ -5,6 +5,13 @@ out/
 coverage/
 *.tsbuildinfo
 
+# Hasil demo / Playwright
+allure-results/
+allure-report/
+test-results/
+playwright-report/
+.pytest_cache/
+
 # Environment & secrets
 .env
 .env.local
