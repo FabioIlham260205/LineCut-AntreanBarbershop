@@ -1,0 +1,20 @@
+{
+  "name": "linecut",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LineCut Barbershop - React/Vite frontend + Next.js API backend",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace frontend",
+    "dev:backend": "npm run dev --workspace backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test:run --workspace frontend && npm run test --workspace backend",
+    "lint": "npm run lint --workspace frontend",
+    "build:frontend": "npm run build --workspace frontend",
+    "build:backend": "npm run build --workspace backend"
+  }
+}

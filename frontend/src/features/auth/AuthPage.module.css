@@ -1,0 +1,256 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  min-height: 100svh;
+  background: var(--cream);
+}
+
+.brandPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: clamp(1.75rem, 4vw, 3.5rem);
+  background: var(--console-bg);
+  color: var(--console-ink);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgba(216, 195, 165, 0.55);
+  border-radius: 12px;
+  color: var(--console-gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.brand span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.brand small {
+  color: rgba(244, 239, 230, 0.65);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin-top: 3.5rem;
+  color: var(--console-gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 22ch;
+  margin-top: 0.8rem;
+  color: var(--console-ink-strong);
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1.12;
+}
+
+.lead {
+  max-width: 42ch;
+  margin-top: 1rem;
+  color: rgba(244, 239, 230, 0.74);
+  line-height: 1.6;
+}
+
+.branchCard {
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(244, 239, 230, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(244, 239, 230, 0.05);
+  font-size: 0.82rem;
+}
+
+.branchCard strong {
+  display: block;
+  margin: 0.2rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.branchCard p {
+  color: rgba(244, 239, 230, 0.7);
+  line-height: 1.5;
+}
+
+.branchLabel {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.formArea {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.card {
+  width: min(100%, 30rem);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--paper-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.card .eyebrow {
+  margin-top: 0;
+  color: var(--gold-strong);
+}
+
+.cardTitle {
+  margin-top: 0.4rem;
+  font-size: clamp(1.5rem, 2.6vw, 1.9rem);
+}
+
+.cardLead {
+  margin-top: 0.5rem;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.passwordField {
+  position: relative;
+}
+
+.passwordField input {
+  padding-right: 6.25rem;
+}
+
+.showButton {
+  position: absolute;
+  top: 1.65rem;
+  right: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.25rem 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.showButton:hover {
+  background: rgba(25, 21, 18, 0.05);
+}
+
+.demo {
+  margin-top: 1.25rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+
+.demoTitle {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.66rem;
+}
+
+.demo code {
+  padding: 0.05rem 0.25rem;
+  border-radius: 4px;
+  background: rgba(25, 21, 18, 0.06);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.backLink:hover {
+  color: var(--ink);
+}
+
+.pageFooter {
+  padding: 0.75rem clamp(1.5rem, 4vw, 3rem) 1.25rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .brandPanel {
+    gap: 1.25rem;
+    padding: 1.75rem;
+  }
+
+  .title {
+    max-width: none;
+    font-size: clamp(1.5rem, 5vw, 2.1rem);
+  }
+
+  .eyebrow {
+    margin-top: 2rem;
+  }
+
+  .branchCard {
+    display: none;
+  }
+}

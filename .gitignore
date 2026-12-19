@@ -1,0 +1,33 @@
+# Dependency & build
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS
+*.log
+.DS_Store
+
+# IDE / tools lokal
+.project
+.idea/
+.vscode/
+/opencode.json
+
+# Dokumen lokal yang tidak ikut repo
+*.pdf
+*.doc
+*.docx
+~$*
+
+# lokal/agent
+.agents/
+anti-slop/
+skills-lock.json
+plan-final-bagas.md
