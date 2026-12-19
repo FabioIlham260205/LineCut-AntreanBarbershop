@@ -21,8 +21,10 @@ coverage/
 /opencode.json
 
 # Dokumen lokal yang tidak ikut repo
-/docs/Panduan_Git_Features_LineCut.docx
-/docs/Panduan_Git_Features_LineCut.pdf
+*.pdf
+*.doc
+*.docx
+~$*
 
 # lokal/agent
 .agents/
