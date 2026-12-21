@@ -553,7 +553,7 @@ async function seed() {
         called: true,
         bookingConfirmed: true,
         bookingReminderH2: true,
-        channels: ["IN_APP", "WEB_PUSH", "WHATSAPP"],
+        channels: ["IN_APP", "WEB_PUSH"],
       },
     ],
   ];

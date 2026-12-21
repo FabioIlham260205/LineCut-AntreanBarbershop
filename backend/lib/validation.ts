@@ -111,6 +111,18 @@ export const queueCancelSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.string().url("Endpoint push tidak valid.").max(2048),
+  keys: z.object({
+    p256dh: z.string().min(20).max(255),
+    auth: z.string().min(8).max(255),
+  }),
+});
+
+export const pushUnsubscribeSchema = z.object({
+  endpoint: z.string().url("Endpoint push tidak valid.").max(2048),
+});
+
 export const settingsUpdateSchema = z.object({
   settings: z.record(z.string(), z.unknown()),
 });

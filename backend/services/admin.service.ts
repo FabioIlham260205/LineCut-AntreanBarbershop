@@ -28,6 +28,7 @@ import {
 import { writeAudit } from "@/lib/audit";
 import { hashPassword, type SessionPayload } from "@/lib/auth";
 import { ApiError } from "@/lib/errors";
+import { sendPushToCustomer } from "@/lib/notifications";
 import type { Pagination } from "@/lib/pagination";
 import { paginated } from "@/lib/pagination";
 import {
@@ -467,11 +468,22 @@ export async function resendNotification(id: string, actor: SessionPayload) {
 
   if (!notification) throw ApiError.notFound("Notifikasi tidak ditemukan.");
 
+  if (notification.channel === "WHATSAPP") {
+    throw ApiError.badRequest("Kanal WhatsApp tidak didukung.");
+  }
+
+  const status: "TERKIRIM" | "GAGAL" =
+    notification.channel === "WEB_PUSH"
+      ? (await sendPushToCustomer(notification.customerId, notification)).sent > 0
+        ? "TERKIRIM"
+        : "GAGAL"
+      : "TERKIRIM";
+
   const [updated] = await db
     .update(notifications)
     .set({
-      status: "TERKIRIM",
-      sentAt: new Date(),
+      status,
+      sentAt: status === "TERKIRIM" ? new Date() : null,
       retryCount: sql`${notifications.retryCount} + 1`,
     })
     .where(eq(notifications.id, id))

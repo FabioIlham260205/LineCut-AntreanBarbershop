@@ -25,12 +25,15 @@ export type QueueRules = {
   slotIntervalMinutes: number;
 };
 
+export const NOTIFICATION_CHANNELS = ["IN_APP", "WEB_PUSH"] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
 export type NotificationSettings = {
   tenMinutes: boolean;
   called: boolean;
   bookingConfirmed: boolean;
   bookingReminderH2: boolean;
-  channels: Array<"IN_APP" | "WEB_PUSH" | "WHATSAPP">;
+  channels: NotificationChannel[];
 };
 
 export type SettingsMap = {
@@ -63,7 +66,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     called: true,
     bookingConfirmed: true,
     bookingReminderH2: true,
-    channels: ["IN_APP", "WEB_PUSH", "WHATSAPP"],
+    channels: ["IN_APP", "WEB_PUSH"],
   },
 };
 
@@ -106,8 +109,54 @@ const notificationSettingsSchema: z.ZodType<NotificationSettings> = z.object({
   called: z.boolean(),
   bookingConfirmed: z.boolean(),
   bookingReminderH2: z.boolean(),
-  channels: z.array(z.enum(["IN_APP", "WEB_PUSH", "WHATSAPP"])).min(1),
+  channels: z.array(z.enum(NOTIFICATION_CHANNELS)).min(1),
 });
+
+function normalizeNotificationSettings(value: unknown): NotificationSettings {
+  const raw =
+    value !== null && typeof value === "object"
+      ? (value as Record<string, unknown>)
+      : {};
+  const fallback = DEFAULT_SETTINGS.notification_settings;
+  const channels = Array.isArray(raw.channels)
+    ? Array.from(
+        new Set(
+          raw.channels.filter((channel): channel is NotificationChannel =>
+            NOTIFICATION_CHANNELS.includes(channel as NotificationChannel),
+          ),
+        ),
+      )
+    : [];
+
+  return {
+    tenMinutes:
+      typeof raw.tenMinutes === "boolean" ? raw.tenMinutes : fallback.tenMinutes,
+    called: typeof raw.called === "boolean" ? raw.called : fallback.called,
+    bookingConfirmed:
+      typeof raw.bookingConfirmed === "boolean"
+        ? raw.bookingConfirmed
+        : fallback.bookingConfirmed,
+    bookingReminderH2:
+      typeof raw.bookingReminderH2 === "boolean"
+        ? raw.bookingReminderH2
+        : fallback.bookingReminderH2,
+    channels: channels.length > 0 ? channels : [...fallback.channels],
+  };
+}
+
+function mergeSetting<K extends SettingsKey>(
+  key: K,
+  value: unknown,
+): SettingsMap[K] {
+  if (key === "notification_settings") {
+    return normalizeNotificationSettings(value) as SettingsMap[K];
+  }
+
+  return {
+    ...(DEFAULT_SETTINGS[key] as Record<string, unknown>),
+    ...(value as Record<string, unknown>),
+  } as SettingsMap[K];
+}
 
 export const SETTINGS_SCHEMAS = {
   barbershop: barbershopSchema,
@@ -125,13 +174,7 @@ export async function getSettings(): Promise<SettingsMap> {
       const key = row.key as SettingsKey;
       // Data in the database is validated on write; this merge keeps defaults
       // for keys that have not been seeded yet.
-      (result as Record<string, unknown>)[key] = {
-        ...((DEFAULT_SETTINGS as Record<string, unknown>)[key] as Record<
-          string,
-          unknown
-        >),
-        ...(row.value as Record<string, unknown>),
-      };
+      (result as Record<string, unknown>)[key] = mergeSetting(key, row.value);
     }
   }
 
@@ -148,10 +191,7 @@ export async function getSetting<K extends SettingsKey>(
     .limit(1);
 
   if (!row[0]) return DEFAULT_SETTINGS[key];
-  return {
-    ...(DEFAULT_SETTINGS[key] as Record<string, unknown>),
-    ...(row[0].value as Record<string, unknown>),
-  } as SettingsMap[K];
+  return mergeSetting(key, row[0].value);
 }
 
 export function validateSettingsPatch(
