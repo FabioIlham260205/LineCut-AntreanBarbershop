@@ -68,9 +68,7 @@ export default function AdminLoginPage() {
       <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}>
-            <span className={styles.mark} aria-hidden="true">
-              LC
-            </span>
+            <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={42} height={42} />
             <span>
               <strong>LineCut</strong>
               <small>Konsol Barbershop</small>

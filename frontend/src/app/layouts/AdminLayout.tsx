@@ -72,9 +72,7 @@ export function AdminLayout() {
 
       <aside className={styles.sidebar} data-open={menuOpen ? "true" : "false"}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            LC
-          </span>
+          <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={37} height={37} />
           <span className={styles.brandCopy}>
             <strong>LineCut</strong>
             <small>{areaLabel}</small>

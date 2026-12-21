@@ -296,9 +296,9 @@ Endpoint berpaginasi:
 {
   "data": {
     "barbershop": {
-      "name": "LineCut Barbershop — Kemang Raya",
-      "address": "Jl. Kemang Raya No. 48, Jakarta Selatan",
-      "phone": "(021) 719-4820",
+      "name": "Imam Babershop - Probolinggo",
+      "address": "Jl.A.A Maramis No 72",
+      "phone": "089666831352",
       "capacityChairs": 3
     },
     "operatingHours": {
@@ -992,9 +992,9 @@ Hanya sesi `SUPER_ADMIN`.
 {
   "data": {
     "barbershop": {
-      "name": "LineCut Barbershop — Kemang Raya",
-      "address": "Jl. Kemang Raya No. 48, Jakarta Selatan",
-      "phone": "(021) 719-4820",
+      "name": "Imam Babershop - Probolinggo",
+      "address": "Jl.A.A Maramis No 72",
+      "phone": "089666831352",
       "capacityChairs": 3
     },
     "operating_hours": {
