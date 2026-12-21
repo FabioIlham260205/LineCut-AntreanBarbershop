@@ -141,21 +141,6 @@ export default function AdminLoginPage() {
               </Button>
             </form>
 
-            {import.meta.env.VITE_USE_MOCK === "true" ? (
-              <div className={styles.demo}>
-                <p className={styles.demoTitle}>Akun demo (mock)</p>
-                <p>
-                  Super Admin: <code>owner@linecut.id</code> / <code>Owner123!</code>
-                </p>
-                <p>
-                  Admin: <code>andi.admin@linecut.id</code> / <code>Admin123!</code>
-                </p>
-                <p>
-                  Staff: <code>rina.staff@linecut.id</code> / <code>Admin123!</code>
-                </p>
-              </div>
-            ) : null}
-
             <div className={styles.footer}>
               <Link to="/" className={styles.backLink}>
                 Kembali ke halaman pelanggan
