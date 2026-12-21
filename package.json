@@ -14,14 +14,11 @@
     "dev:backend": "npm run dev --workspace backend",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test:run --workspace frontend && npm run test --workspace backend",
-    "test:demo": "playwright test",
     "lint": "npm run lint --workspace frontend",
     "build:frontend": "npm run build --workspace frontend",
     "build:backend": "npm run build --workspace backend"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
-    "allure-playwright": "^3.16.0",
     "concurrently": "^10.1.0"
   }
 }
