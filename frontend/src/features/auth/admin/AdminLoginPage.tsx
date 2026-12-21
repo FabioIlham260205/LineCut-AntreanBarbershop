@@ -68,9 +68,7 @@ export default function AdminLoginPage() {
       <header className={styles.brandPanel}>
         <div>
           <Link to="/" className={styles.brand}>
-            <span className={styles.mark} aria-hidden="true">
-              LC
-            </span>
+            <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={42} height={42} />
             <span>
               <strong>LineCut</strong>
               <small>Konsol Barbershop</small>
@@ -78,7 +76,7 @@ export default function AdminLoginPage() {
           </Link>
 
           <p className={styles.eyebrow}>Area staf</p>
-          <h1 className={styles.title}>Kelola antrean dan operasional cabang dari satu tempat.</h1>
+          <h1 className={styles.title}>Kelola antrean dan operasional barbershop dari satu tempat.</h1>
           <p className={styles.lead}>
             Masuk dengan akun staf yang diberikan admin. Setelah masuk, kamu diarahkan otomatis
             sesuai peran: Staff, Admin, atau Super Admin.
@@ -86,10 +84,9 @@ export default function AdminLoginPage() {
         </div>
 
         <div className={styles.branchCard}>
-          <p className={styles.branchLabel}>Cabang</p>
-          <strong>{branch?.name ?? "LineCut Barbershop - Kemang Raya"}</strong>
-          <p>{branch?.address ?? "Jl. Kemang Raya No. 48, Jakarta Selatan"}</p>
-          <p>{branch?.phone ?? "(021) 719-4820"}</p>
+          <strong>{branch?.name ?? "Imam Babershop - Probolinggo"}</strong>
+          <p>{branch?.address ?? "Jl.A.A Maramis No 72"}</p>
+          <p>{branch?.phone ?? "089666831352"}</p>
         </div>
       </header>
 
@@ -143,21 +140,6 @@ export default function AdminLoginPage() {
                 Masuk
               </Button>
             </form>
-
-            {import.meta.env.VITE_USE_MOCK === "true" ? (
-              <div className={styles.demo}>
-                <p className={styles.demoTitle}>Akun demo (mock)</p>
-                <p>
-                  Super Admin: <code>owner@linecut.id</code> / <code>Owner123!</code>
-                </p>
-                <p>
-                  Admin: <code>andi.admin@linecut.id</code> / <code>Admin123!</code>
-                </p>
-                <p>
-                  Staff: <code>rina.staff@linecut.id</code> / <code>Admin123!</code>
-                </p>
-              </div>
-            ) : null}
 
             <div className={styles.footer}>
               <Link to="/" className={styles.backLink}>

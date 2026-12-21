@@ -10,4 +10,5 @@ export * from "./settings";
 export * from "./audit";
 export * from "./counters";
 export * from "./password-reset";
+export * from "./push-subscriptions";
 export * from "./relations";

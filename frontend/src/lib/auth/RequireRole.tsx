@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import type { Role } from "@linecut/shared";
 import { Spinner } from "@/components/ui/Spinner";
-import { homePathForRole, useAuth } from "./auth-context";
+import { deniedPathForRole, useAuth } from "./auth-context";
 import styles from "./RequireRole.module.css";
 
 interface RequireRoleProps {
@@ -40,7 +40,7 @@ export function RequireRole({ roles, children, loginPath = "/admin/login" }: Req
   }
 
   if (!roles.includes(user.role)) {
-    return <Navigate to={homePathForRole(user.role)} replace />;
+    return <Navigate to={deniedPathForRole(user.role, location.pathname)} replace />;
   }
 
   return <>{children ?? <Outlet />}</>;

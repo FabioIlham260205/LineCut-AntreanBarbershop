@@ -16,7 +16,9 @@ export default defineConfig(({ mode }) => {
         // Manifest is maintained manually in public/manifest.json.
         manifest: false,
         workbox: {
+          importScripts: ["/push-sw.js"],
           globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest}"],
+          globIgnores: ["**/push-sw.js"],
           navigateFallback: "/index.html",
           runtimeCaching: [
             {

@@ -8,6 +8,7 @@ import { customers } from "./customers";
 import { notifications } from "./notifications";
 import { passwordResetTokens } from "./password-reset";
 import { profiles } from "./profiles";
+import { pushSubscriptions } from "./push-subscriptions";
 import { queues } from "./queues";
 import { services } from "./services";
 import { systemSettings } from "./settings";
@@ -30,6 +31,7 @@ export const customersRelations = relations(customers, ({ many }) => ({
   queues: many(queues),
   notifications: many(notifications),
   passwordResetTokens: many(passwordResetTokens),
+  pushSubscriptions: many(pushSubscriptions),
 }));
 
 export const barbersRelations = relations(barbers, ({ many }) => ({
@@ -124,6 +126,16 @@ export const passwordResetTokensRelations = relations(
   ({ one }) => ({
     customer: one(customers, {
       fields: [passwordResetTokens.customerId],
+      references: [customers.id],
+    }),
+  }),
+);
+
+export const pushSubscriptionsRelations = relations(
+  pushSubscriptions,
+  ({ one }) => ({
+    customer: one(customers, {
+      fields: [pushSubscriptions.customerId],
       references: [customers.id],
     }),
   }),

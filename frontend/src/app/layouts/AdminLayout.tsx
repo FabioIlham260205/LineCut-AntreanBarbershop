@@ -42,9 +42,8 @@ export function AdminLayout() {
   const isSuperArea = location.pathname.startsWith("/super-admin");
   const navItems = isSuperArea ? SUPER_ADMIN_NAV : ADMIN_NAV;
   const areaLabel = isSuperArea ? "Konsol Super Admin" : "Konsol Admin";
-  const branchName =
-    barbershopQuery.data?.barbershop.name.replace(/^LineCut Barbershop\s*[-–—]\s*/i, "") ??
-    "Kemang Raya";
+  const barbershopName =
+    barbershopQuery.data?.barbershop.name ?? "Imam Babershop - Probolinggo";
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -73,16 +72,14 @@ export function AdminLayout() {
 
       <aside className={styles.sidebar} data-open={menuOpen ? "true" : "false"}>
         <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">
-            LC
-          </span>
+          <img src="/logo-mark.svg" alt="" aria-hidden="true" className={styles.mark} width={37} height={37} />
           <span className={styles.brandCopy}>
             <strong>LineCut</strong>
             <small>{areaLabel}</small>
           </span>
         </div>
 
-        <p className={styles.branch}>{branchName}</p>
+        <p className={styles.branch}>{barbershopName}</p>
 
         <nav className={styles.nav} aria-label="Navigasi konsol">
           {navItems.map((item) => (

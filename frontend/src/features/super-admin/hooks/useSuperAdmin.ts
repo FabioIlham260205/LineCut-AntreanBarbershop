@@ -96,7 +96,7 @@ export function useSaveSettings() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SETTINGS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_BARBERSHOP_KEY });
-      pushToast("Pengaturan cabang berhasil disimpan.", "success");
+      pushToast("Pengaturan barbershop berhasil disimpan.", "success");
     },
     onError: (error) => {
       pushToast(getErrorMessage(error), "error");

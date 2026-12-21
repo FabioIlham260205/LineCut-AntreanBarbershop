@@ -159,7 +159,7 @@ export default function AdminAccountsPage() {
           <p className={styles.eyebrow}>Konsol Super Admin</p>
           <h1 className={styles.title}>Manajemen Admin</h1>
           <p className={styles.lead}>
-            Kelola akun admin cabang, pantau aktivitas harian, dan atur akses masuk
+            Kelola akun admin barbershop, pantau aktivitas harian, dan atur akses masuk
             ke konsol admin LineCut.
           </p>
         </div>
@@ -231,7 +231,7 @@ export default function AdminAccountsPage() {
           emptyDescription={
             term
               ? "Coba kata kunci lain atau kosongkan pencarian."
-              : "Tambahkan admin pertama untuk membantu operasional cabang."
+              : "Tambahkan admin pertama untuk membantu operasional barbershop."
           }
           emptyAction={
             !term ? (

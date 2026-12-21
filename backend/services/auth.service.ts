@@ -16,6 +16,7 @@ import {
   type SessionPayload,
 } from "@/lib/auth";
 import { ApiError } from "@/lib/errors";
+import { assertMailConfigured, sendPasswordResetEmail } from "@/lib/mail";
 import { addMinutes } from "@/lib/time";
 import { phoneSchema } from "@/lib/validation";
 import type { CustomerRegisterInput } from "@/lib/validation";
@@ -187,6 +188,8 @@ export async function getMe(session: SessionPayload) {
 }
 
 export async function requestPasswordReset(email: string) {
+  assertMailConfigured();
+
   const [customer] = await db
     .select()
     .from(customers)
@@ -194,7 +197,7 @@ export async function requestPasswordReset(email: string) {
     .limit(1);
 
   // Always return success to avoid account enumeration.
-  if (!customer) return { token: null as string | null };
+  if (!customer) return;
 
   const token = randomToken(32);
   await db.insert(passwordResetTokens).values({
@@ -203,7 +206,11 @@ export async function requestPasswordReset(email: string) {
     expiresAt: addMinutes(new Date(), 15),
   });
 
-  return { token };
+  await sendPasswordResetEmail({
+    to: customer.email ?? email,
+    name: customer.name,
+    token,
+  });
 }
 
 export async function resetCustomerPassword(token: string, newPassword: string) {

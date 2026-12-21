@@ -26,6 +26,12 @@ export const endpoints = {
     logout: "/auth/logout",
   },
 
+  // Push notifications (customer)
+  push: {
+    key: "/notifications/push/key",
+    subscribe: "/notifications/push/subscribe",
+  },
+
   // Customer area (v1.1)
   customer: {
     dashboard: "/customer/dashboard",

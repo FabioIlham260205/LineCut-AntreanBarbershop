@@ -28,7 +28,7 @@ export function QueueLookupForm({ initialValue = "", onSubmit }: QueueLookupForm
         onChange={(event) => setValue(event.target.value.toUpperCase())}
         autoComplete="off"
         spellCheck={false}
-        hint="Kode ada di halaman detail booking. Coba LC-DEMO1 di mode mock."
+        hint="Kode ada di halaman detail booking."
       />
       <Button type="submit" variant="secondary" className={styles.button}>
         Cek antrean

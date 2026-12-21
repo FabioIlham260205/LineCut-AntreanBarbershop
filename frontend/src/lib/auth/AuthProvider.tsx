@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import type { PropsWithChildren } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MeResponse } from "@/types/auth";
+import { detachPushSubscription } from "@/lib/push";
 import { fetchMe, loginAdmin, loginCustomer as loginCustomerApi, logoutSession, registerCustomer as registerCustomerApi } from "./auth-api";
 import { AuthContext } from "./auth-context";
 import type { AuthContextValue } from "./auth-context";
@@ -33,6 +34,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const login = useCallback(
     async (email: string, password: string) => {
+      await detachPushSubscription();
       const result = await loginAdmin(email, password);
       queryClient.setQueryData<MeResponse | null>(AUTH_QUERY_KEY, () => ({
         kind: "PROFILE",
@@ -69,6 +71,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const logout = useCallback(async () => {
     try {
+      const me = queryClient.getQueryData<MeResponse | null>(AUTH_QUERY_KEY);
+      if (me?.kind === "CUSTOMER") {
+        await detachPushSubscription();
+      }
       await logoutSession();
     } finally {
       queryClient.setQueryData(AUTH_QUERY_KEY, null);

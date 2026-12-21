@@ -139,10 +139,7 @@ Dipakai untuk widget landing jika nanti diperlukan. Saat ini belum dipakai di UI
 Frontend memetakan error ke `ApiError` dan menampilkan `message`. Jika `message` kosong,
 frontend memakai pesan default berdasarkan status HTTP.
 
-## Mock
+## Data nyata
 
-Mock MSW (`frontend/src/mocks/`) mengikuti kontrak di atas. Data mock di-reset saat reload.
-Aturan khusus mock:
-
-- Kode demo: `LC-DEMO1` … `LC-DEMO4`.
-- Slot `10:00` selalu mengembalikan `409 SLOT_FULL`.
+Frontend selalu memakai backend dan database sungguhan; tidak ada mock atau data demo.
+Kode booking, nomor antrean, dan slot dibuat oleh backend (Neon PostgreSQL).

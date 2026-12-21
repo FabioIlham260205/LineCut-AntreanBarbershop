@@ -31,11 +31,11 @@ afterEach(() => {
 
 describe("api client", () => {
   it("membuka envelope data dan meta", async () => {
-    respondWith(200, { data: [{ code: "LC-DEMO1" }], meta: { total: 1 } });
+    respondWith(200, { data: [{ code: "LC-2026-001" }], meta: { total: 1 } });
 
     const response = await api.get("/api/bookings");
 
-    expect(response.data).toEqual([{ code: "LC-DEMO1" }]);
+    expect(response.data).toEqual([{ code: "LC-2026-001" }]);
     expect((response as unknown as { meta?: unknown }).meta).toEqual({ total: 1 });
   });
 

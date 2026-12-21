@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { routes } from "@/app/routes";
 import { ToastProvider } from "@/components/shared/ToastProvider";
+import { deniedPathForRole } from "@/lib/auth";
 
 afterEach(cleanup);
 
@@ -23,6 +24,13 @@ function renderRoute(path: string) {
 }
 
 describe("routing customer", () => {
+  it("mengarahkan klik notifikasi customer dari sesi admin ke notifikasi admin", () => {
+    expect(deniedPathForRole("SUPER_ADMIN", "/my/notifications")).toBe("/admin/notifications");
+    expect(deniedPathForRole("ADMIN", "/my/notifications")).toBe("/admin/notifications");
+    expect(deniedPathForRole("STAFF", "/my/notifications")).toBe("/admin/notifications");
+    expect(deniedPathForRole("SUPER_ADMIN", "/my")).toBe("/super-admin/admins");
+  });
+
   it("menampilkan landing page di route utama", async () => {
     renderRoute("/");
     expect(await screen.findByRole("heading", { name: /potong rapi/i })).toBeInTheDocument();

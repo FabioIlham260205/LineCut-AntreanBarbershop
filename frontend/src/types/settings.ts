@@ -1,4 +1,4 @@
-import type { NotificationChannel } from "@/types/notification";
+export type NotificationSettingChannel = "IN_APP" | "WEB_PUSH";
 
 export interface BarbershopSettings {
   name: string;
@@ -30,7 +30,7 @@ export interface NotificationSettings {
   called: boolean;
   bookingConfirmed: boolean;
   bookingReminderH2: boolean;
-  channels: NotificationChannel[];
+  channels: NotificationSettingChannel[];
 }
 
 export interface SettingsMap {

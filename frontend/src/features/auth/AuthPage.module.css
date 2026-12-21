@@ -22,15 +22,11 @@
 }
 
 .mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid rgba(216, 195, 165, 0.55);
   border-radius: 12px;
-  color: var(--console-gold);
-  font-family: var(--font-display);
-  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .brand span:last-child {
@@ -92,12 +88,6 @@
 .branchCard p {
   color: rgba(244, 239, 230, 0.7);
   line-height: 1.5;
-}
-
-.branchLabel {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
 }
 
 .rightColumn {
@@ -175,31 +165,6 @@
   background: rgba(25, 21, 18, 0.05);
 }
 
-.demo {
-  margin-top: 1.25rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--cream);
-  color: var(--ink-soft);
-  font-size: 0.76rem;
-  line-height: 1.6;
-}
-
-.demoTitle {
-  margin-bottom: 0.25rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 0.66rem;
-}
-
-.demo code {
-  padding: 0.05rem 0.25rem;
-  border-radius: 4px;
-  background: rgba(25, 21, 18, 0.06);
-}
-
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -251,6 +216,6 @@
   }
 
   .branchCard {
-    display: none;
+    padding: 0.85rem 1rem;
   }
 }

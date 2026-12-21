@@ -5,6 +5,10 @@ out/
 coverage/
 *.tsbuildinfo
 
+# Hasil uji lokal
+test-results/
+.pytest_cache/
+
 # Environment & secrets
 .env
 .env.local
