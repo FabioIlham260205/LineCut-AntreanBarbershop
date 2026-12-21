@@ -33,7 +33,11 @@ export function useResendNotification() {
     mutationFn: (id: string) => resendNotification(id),
     onSuccess: (notification) => {
       void queryClient.invalidateQueries({ queryKey: ADMIN_KEY });
-      pushToast(`Notifikasi "${notification.title}" dikirim ulang.`, "success");
+      if (notification.status === "GAGAL") {
+        pushToast("Notifikasi gagal dikirim ulang. Periksa kanal atau langganan push.", "error");
+      } else {
+        pushToast(`Notifikasi "${notification.title}" dikirim ulang.`, "success");
+      }
     },
     onError: (error) => {
       pushToast(getErrorMessage(error), "error");

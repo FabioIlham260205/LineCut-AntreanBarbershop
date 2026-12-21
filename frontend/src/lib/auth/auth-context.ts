@@ -50,3 +50,14 @@ export function homePathForRole(role: Role | null | undefined): string {
       return "/";
   }
 }
+
+/** Klik notifikasi customer dari sesi admin diarahkan ke notifikasi konsol, bukan langsung ke beranda role. */
+export function deniedPathForRole(
+  role: Role | null | undefined,
+  pathname: string,
+): string {
+  if (pathname === "/my/notifications" && role && role !== "CUSTOMER") {
+    return "/admin/notifications";
+  }
+  return homePathForRole(role);
+}

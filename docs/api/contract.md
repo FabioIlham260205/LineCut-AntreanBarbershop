@@ -96,6 +96,10 @@ Catatan penting:
 
 `identifier` pada login customer boleh **email atau nomor HP**.
 
+`forgot-password` mengirim email SMTP berisi tautan reset dan selalu mengembalikan
+`{ "data": { "sent": true } }` untuk mencegah enumerasi akun. Jika SMTP/`FRONTEND_ORIGIN`
+belum dikonfigurasi, respons `500 CONFIG_ERROR`.
+
 Contoh login customer:
 
 ```http
@@ -442,7 +446,15 @@ Content-Type: application/json
 | POST | `/api/queues/:id/cancel` | Batalkan antrean (`reason?`) |
 | GET | `/api/notifications?unread=&page=&pageSize=` | Notifikasi in-app (paginasi) |
 | PATCH | `/api/notifications/:id/read` | Tandai sudah dibaca |
+| GET | `/api/notifications/push/key` | Ambil VAPID public key untuk Web Push |
+| POST | `/api/notifications/push/subscribe` | Simpan/perbarui langganan push perangkat |
+| DELETE | `/api/notifications/push/subscribe` | Hapus langganan push (`{ endpoint }`) |
 | GET | `/api/history?from=&to=&status=&type=` | Riwayat booking + antrean |
+
+Web Push hanya untuk customer login. Body subscribe mengikuti
+`PushSubscription.toJSON()` (`endpoint`, `keys.p256dh`, `keys.auth`); endpoint unik per
+perangkat dan di-upsert ke customer yang sedang login. Pengiriman aktual dilakukan backend
+dengan VAPID; endpoint yang mengembalikan 404/410 dihapus otomatis.
 
 ### Buat booking (login, v1.1 — belum aktif)
 
@@ -1013,7 +1025,7 @@ Hanya sesi `SUPER_ADMIN`.
       "called": true,
       "bookingConfirmed": true,
       "bookingReminderH2": true,
-      "channels": ["IN_APP", "WEB_PUSH", "WHATSAPP"]
+      "channels": ["IN_APP", "WEB_PUSH"]
     }
   }
 }
@@ -1119,9 +1131,10 @@ MENUNGGU → DIPANGGIL → DILAYANI → SELESAI
 
 ### Channel notifikasi
 
-`IN_APP`, `WEB_PUSH`, `WHATSAPP`
+`IN_APP`, `WEB_PUSH`
 
-Hanya `IN_APP` yang benar-benar dikirim. Kanal lain baru dicatat.
+Keduanya dikirim nyata: `IN_APP` disimpan untuk daftar notifikasi customer, `WEB_PUSH`
+dikirim ke service worker browser pelanggan. Kanal `WHATSAPP` tidak lagi didukung.
 
 ### Status notifikasi
 
@@ -1156,6 +1169,7 @@ Hanya `IN_APP` yang benar-benar dikirim. Kanal lain baru dicatat.
 | 429 | `RATE_LIMITED` | Terlalu banyak request |
 | 500 | `INTERNAL_ERROR` | Kesalahan server |
 | 500 | `CONFIG_ERROR` | Konfigurasi server belum lengkap |
+| 502 | `MAIL_FAILED` | Pengiriman email reset password gagal |
 | 503 | `DATABASE_UNAVAILABLE` | Database tidak bisa dihubungi |
 
 ---
@@ -1192,10 +1206,9 @@ Hanya `IN_APP` yang benar-benar dikirim. Kanal lain baru dicatat.
 - **`/api/auth/me`** mengembalikan dua bentuk (`CUSTOMER` atau `PROFILE`). AuthProvider harus menangani keduanya.
 - **Tracking** menerima `queueCode`/`trackingCode`, belum `bookingCode`.
 - **Detail tracking** punya dua bentuk (publik vs pemilik/admin); normalkan di adapter.
-- **Forgot password** mengembalikan `resetToken` hanya saat `NODE_ENV !== production` (belum ada adapter email). Jangan andalkan di production.
+- **Forgot password** mengirim email reset lewat SMTP dan selalu mengembalikan `{ sent: true }` untuk email apa pun; tidak ada `resetToken` di respons API.
 - **Pengaturan** hanya tersedia untuk `SUPER_ADMIN`. Belum ada endpoint `/api/admin/settings`.
 - **Cookie lintas domain:** kalau frontend dan backend beda domain, set `COOKIE_SAMESITE=none`, HTTPS, dan `FRONTEND_ORIGIN` persis. Paling aman tetap same-origin lewat rewrite/proxy `/api`.
-- **MSW mock** harus meniru envelope dan enum di dokumen ini, bukan PRD lama.
 
 ### Perbedaan dengan PRD lama
 
@@ -1223,7 +1236,7 @@ Hanya `IN_APP` yang benar-benar dikirim. Kanal lain baru dicatat.
 - [ ] Tanggal dikirim ISO + offset; ditampilkan `Asia/Jakarta`.
 - [ ] Tracking dan admin queue memakai polling.
 - [ ] Daftar paginasi membaca `meta.totalPages`.
-- [ ] Mock MSW sama dengan kontrak ini.
+- [ ] Web Push customer memakai service worker + VAPID public key dari backend.
 
 ---
 

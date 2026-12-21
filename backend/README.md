@@ -11,6 +11,8 @@ REST API LineCut Barbershop — Next.js App Router, TypeScript, Drizzle ORM, Pos
 - Zod untuk validasi
 - bcryptjs untuk hash password
 - JWT `jose` di cookie HttpOnly
+- `web-push` (VAPID) untuk Web Push
+- `nodemailer` untuk email reset password via SMTP
 
 ## Setup
 
@@ -35,6 +37,8 @@ Isi `.env.local`:
 - `FRONTEND_ORIGIN` — origin frontend, mis. `http://localhost:3000`.
 - `COOKIE_SAMESITE` — `lax` untuk dev/proxy, `none` untuk cross-site HTTPS.
 - `CRON_SECRET` — opsional, untuk endpoint cron.
+- `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` — kunci Web Push; generate dengan `npx web-push generate-vapid-keys`.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` — SMTP untuk email reset password. Tanpa konfigurasi ini endpoint lupa password mengembalikan `CONFIG_ERROR`.
 
 Lalu:
 
@@ -86,7 +90,8 @@ Jangan edit database production secara manual. Perubahan skema harus lewat `driz
 | `services` | Layanan, durasi, harga |
 | `bookings` | Booking dengan snapshot layanan/harga |
 | `queues` | Antrean booking/walk-in |
-| `notifications` | Notifikasi in-app dan status kanal eksternal |
+| `notifications` | Notifikasi in-app dan Web Push (kanal + status kirim) |
+| `push_subscriptions` | Langganan Web Push per customer/perangkat |
 | `system_settings` | Pengaturan barbershop, jam, aturan antrean, notifikasi |
 | `audit_logs` | Audit trail dan monitoring Super Admin |
 | `counters` | Counter kode booking dan nomor antrean harian |
@@ -146,6 +151,8 @@ Jangan edit database production secara manual. Perubahan skema harus lewat `driz
 | POST | `/api/queues/:id/cancel` |
 | GET | `/api/notifications` |
 | PATCH | `/api/notifications/:id/read` |
+| GET | `/api/notifications/push/key` |
+| POST/DELETE | `/api/notifications/push/subscribe` |
 | GET | `/api/history` |
 
 ### Admin
@@ -233,5 +240,6 @@ Error:
 - Frontend sebaiknya memakai rewrite `/api/*` ke backend agar cookie sesi same-origin.
 - Jika domain berbeda, set `COOKIE_SAMESITE=none`, gunakan HTTPS, dan isi `FRONTEND_ORIGIN`.
 - Realtime SSE belum tersedia. Tracking customer dan admin queue memakai polling 5–10 detik.
-- Notifikasi in-app sudah berfungsi. Pengiriman Web Push/WhatsApp disimpan sebagai kanal/status di database, tetapi adapter eksternalnya belum diimplementasikan.
+- Notifikasi in-app dan Web Push sudah berfungsi. `createNotification` membaca `notification_settings` (toggle tipe + kanal), menyimpan baris `WEB_PUSH` hanya jika customer punya langganan, lalu mengirim push setelah respons lewat `after()`. Endpoint push yang kedaluwarsa (404/410) dihapus otomatis. Kanal WhatsApp tidak lagi didukung.
+- Lupa password mengirim email lewat SMTP (`MAIL_FROM` + `SMTP_*`) berisi tautan `FRONTEND_ORIGIN/reset-password?token=...`; respons selalu `{ "sent": true }` agar tidak membocorkan email terdaftar.
 - Cron NO_SHOW bisa dipanggil dari Vercel Cron atau scheduler eksternal setiap menit.

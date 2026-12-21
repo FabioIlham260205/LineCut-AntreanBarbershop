@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -7,10 +7,17 @@ import { LinkButton } from "@/components/ui/LinkButton";
 import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
+import { useToast } from "@/components/shared/toast-context";
 import { getErrorMessage } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatDateTimeId } from "@/lib/date";
+import {
+  disablePushNotifications,
+  enablePushNotifications,
+  getPushStatus,
+  type PushStatus,
+} from "@/lib/push";
 import type { AppNotification } from "@/types/notification";
 import { NOTIFICATION_CHANNEL_LABELS } from "@/types/notification";
 import {
@@ -27,6 +34,129 @@ const FILTER_TABS = [
   { value: "ALL", label: "Semua" },
   { value: "UNREAD", label: "Belum dibaca" },
 ] as const;
+
+function PushNotificationPanel() {
+  const { pushToast } = useToast();
+  const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = async () => {
+    try {
+      setPushStatus(await getPushStatus());
+    } catch {
+      setPushStatus({ supported: false, permission: "unsupported", subscribed: false });
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    getPushStatus()
+      .then((result) => {
+        if (active) setPushStatus(result);
+      })
+      .catch(() => {
+        if (active) {
+          setPushStatus({ supported: false, permission: "unsupported", subscribed: false });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleEnable = async () => {
+    setIsBusy(true);
+    setError(null);
+    try {
+      await enablePushNotifications();
+      await refresh();
+      pushToast("Notifikasi browser diaktifkan.", "success");
+    } catch (cause) {
+      setError(getErrorMessage(cause, "Gagal mengaktifkan notifikasi browser."));
+      await refresh();
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleDisable = async () => {
+    setIsBusy(true);
+    setError(null);
+    try {
+      await disablePushNotifications();
+      await refresh();
+      pushToast("Notifikasi browser dinonaktifkan.", "success");
+    } catch (cause) {
+      setError(getErrorMessage(cause, "Gagal menonaktifkan notifikasi browser."));
+      await refresh();
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  let badgeTone: "neutral" | "green" | "red" = "neutral";
+  let badgeLabel = "Memeriksa";
+  let description = "Memeriksa dukungan notifikasi browser…";
+
+  if (pushStatus) {
+    if (!pushStatus.supported) {
+      badgeTone = "neutral";
+      badgeLabel = "Tidak didukung";
+      description =
+        "Browser ini belum mendukung Web Push. Gunakan browser modern lewat HTTPS atau localhost.";
+    } else if (pushStatus.permission === "denied") {
+      badgeTone = "red";
+      badgeLabel = "Diblokir";
+      description =
+        "Izin notifikasi diblokir di browser ini. Buka pengaturan situs untuk mengizinkan notifikasi, lalu muat ulang halaman.";
+    } else if (pushStatus.subscribed) {
+      badgeTone = "green";
+      badgeLabel = "Aktif";
+      description =
+        "Notifikasi browser aktif. Kamu akan menerima kabar booking dan antrean meski aplikasi tidak sedang dibuka.";
+    } else if (pushStatus.permission === "granted") {
+      badgeLabel = "Nonaktif";
+      description =
+        "Izin browser sudah diberikan. Aktifkan langganan agar notifikasi masuk ke perangkat ini.";
+    } else {
+      badgeLabel = "Nonaktif";
+      description =
+        "Aktifkan notifikasi browser untuk menerima kabar booking dan antrean meski aplikasi tidak sedang dibuka.";
+    }
+  }
+
+  const canToggle =
+    pushStatus?.supported === true && pushStatus.permission !== "denied";
+  const isSubscribed = pushStatus?.subscribed === true;
+
+  return (
+    <section className={styles.pushPanel}>
+      <div className={styles.pushCopy}>
+        <div className={styles.pushHeading}>
+          <h2 className={styles.pushTitle}>Notifikasi browser</h2>
+          <Badge tone={badgeTone}>{badgeLabel}</Badge>
+        </div>
+        <p className={styles.pushLead}>{description}</p>
+        {error ? (
+          <Alert tone="error" title="Gagal mengatur notifikasi browser">
+            <p>{error}</p>
+          </Alert>
+        ) : null}
+      </div>
+
+      {canToggle ? (
+        <Button
+          variant={isSubscribed ? "secondary" : "primary"}
+          isLoading={isBusy}
+          onClick={() => void (isSubscribed ? handleDisable() : handleEnable())}
+        >
+          {isSubscribed ? "Nonaktifkan" : "Aktifkan notifikasi browser"}
+        </Button>
+      ) : null}
+    </section>
+  );
+}
 
 export default function CustomerNotificationsPage() {
   const { status, role } = useAuth();
@@ -114,6 +244,8 @@ export default function CustomerNotificationsPage() {
           Semua kabar antrean dan booking kamu akan tampil di halaman ini.
         </p>
       </header>
+
+      <PushNotificationPanel />
 
       <section className={styles.panel}>
         <Tabs

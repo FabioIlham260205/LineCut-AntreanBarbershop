@@ -20,11 +20,11 @@ Detail test security ada di [`docs/security/unit-test-security.md`](../security/
 
 Unit test frontend mencakup:
 
-- Validasi form booking (nama, HP, tanggal, jam).
-- Normalisasi nomor HP.
+- Validasi form booking (nama, HP, tanggal, jam) dan normalisasi nomor HP.
 - Format tanggal/jam dan slot Asia/Jakarta.
 - Form booking: error validasi lalu submit data valid.
 - API client: unwrap envelope, error 404/401, dan event `linecut:unauthorized`.
+- Konversi VAPID public key base64url untuk Web Push.
 
 Test backend mencakup:
 
@@ -33,24 +33,40 @@ Test backend mencakup:
 - Pembatasan percobaan login/forgot/guest (429 setelah 10 kali per kunci).
 - Cron secret: production wajib, dev boleh kosong, secret salah ditolak.
 - Input guest: normalisasi HP dan offset Asia/Jakarta.
+- Web Push: payload, status kedaluwarsa 404/410, konfigurasi VAPID.
+- Mail: tautan reset password dan `CONFIG_ERROR` saat SMTP belum diisi.
 
-## Manual (mode mock)
+## Manual (backend nyata)
 
-Jalankan `npm run dev` dengan `VITE_USE_MOCK=true`.
+Jalankan backend (`npm run dev` di `backend/`) dan frontend (`npm run dev` di `frontend/`).
+Data seed tersedia lewat `npm run db:seed`; semua aksi memakai database Neon sungguhan.
 
 | Skenario | Langkah | Harapan |
 |---|---|---|
 | Landing | Buka `/` | Hero, CTA, info tampil; tidak ada error console. |
 | Booking sukses | Isi form valid → submit | Redirect ke `/booking/:code`, kode tersimpan. |
-| Slot penuh | Pilih jam `10:00` → submit | Alert 409, form tetap terisi. |
+| Slot penuh | Pilih jam yang sudah terisi → submit | Alert konflik dari backend, form tetap terisi. |
 | Validasi | Submit form kosong | Pesan error per field. |
-| Detail | Buka `/booking/LC-DEMO1` | Status, nomor, estimasi tampil. |
-| Polling | Buka `/queue/LC-DEMO3` | Status diperbarui tiap 15 detik. |
-| Batal | Booking baru → detail → batalkan | Dialog konfirmasi, status jadi `CANCELLED`. |
-| Tidak bisa batal | Buka `LC-DEMO1` | Tombol batal tidak muncul. |
-| Kode salah | Buka `/queue/LC-SALAH` | Pesan kode tidak ditemukan. |
+| Detail | Buka `/booking/:code` milik sendiri | Status, nomor, estimasi tampil. |
+| Polling | Buka `/queue/:code` | Status diperbarui tiap 15 detik. |
+| Batal | Booking baru → detail → batalkan | Dialog konfirmasi, status jadi `DIBATALKAN`. |
+| Kode salah | Buka `/queue/kode-salah` | Pesan kode tidak ditemukan. |
 | Mobile | Lebar 360px | Tidak ada horizontal scroll, navigasi tetap rapi. |
 | PWA | `npm run build && npm run preview` | Bisa install, app shell tampil offline. |
+
+### Web Push
+
+Web Push diuji lewat build/preview (HTTPS atau `localhost`) karena service worker tidak aktif
+di mode dev Vite.
+
+| Skenario | Langkah | Harapan |
+|---|---|---|
+| Aktifkan push | Login customer → `/my/notifications` → klik “Aktifkan notifikasi browser” | Izin diminta, status badge jadi “Aktif”, baris `push_subscriptions` tersimpan. |
+| Terima push | Picu notifikasi (mis. admin memanggil antrean / kirim notifikasi 10 menit) | Notifikasi browser muncul saat tab tidak fokus; klik membuka `/my/notifications`. |
+| Nonaktifkan | Klik “Nonaktifkan” | Status jadi “Nonaktif”; langganan dihapus dari backend dan `unsubscribe()` dipanggil. |
+| Logout | Logout customer | Langganan push dilepas dari backend. |
+| Izin ditolak | Blokir izin notifikasi di browser lalu buka halaman | Badge “Diblokir” dan instruksi membuka pengaturan situs. |
+| Tanpa VAPID | Kosongkan env VAPID di backend lalu klik aktifkan | Pesan `CONFIG_ERROR` yang jelas tampil di panel. |
 
 ### Auth, admin, dan aksesibilitas
 
@@ -60,17 +76,15 @@ Jalankan `npm run dev` dengan `VITE_USE_MOCK=true`.
 | Login admin gagal | Password salah | Pesan "Email atau kata sandi salah", tetap di halaman login. |
 | Role ditolak | Login sebagai STAFF, buka `/admin/...` | Dialihkan/halaman 403, tidak melihat data admin. |
 | Customer guard | Tanpa sesi, buka area customer | Dialihkan ke `/login`. |
-| Lupa password | Buka `/forgot-password`, kirim email | Pesan sukses generik, tidak mengungkap email terdaftar. |
+| Lupa password | Buka `/forgot-password`, kirim email | Pesan sukses generik; email terisi bila SMTP aktif. Tanpa SMTP tampil error konfigurasi. |
 | Dialog ESC | Buka dialog konfirmasi batal, tekan ESC | Dialog tutup, status tidak berubah. |
 | Skip link | Tekan Tab di halaman customer/admin | Link "Lewati ke konten" muncul dan fokus ke `#main-content`. |
 | Reduced motion | Aktifkan `prefers-reduced-motion` | Animasi berkurang, alur tetap bisa dipakai. |
 
 ## Regresi integrasi backend
 
-Saat backend siap:
-
-1. Set `VITE_USE_MOCK=false` dan `VITE_API_BASE_URL` sesuai backend.
-2. Ulangi skenario di atas.
+1. Pastikan backend berjalan dan `FRONTEND_ORIGIN` berisi origin frontend.
+2. Ulangi skenario di atas memakai data hasil login/booking nyata.
 3. Pastikan error 409 dan 404 dari backend tampil dengan pesan yang benar.
 4. Pastikan polling berhenti saat status `SELESAI`/`DIBATALKAN`/`NO_SHOW`.
 
@@ -80,4 +94,3 @@ Saat backend siap:
 - [x] **Unit test:** test backend dijalankan dengan `npm test`, test frontend dengan `npm run test:run`; daftar cakupan ada di atas.
 - [x] **UI/UX:** enum dan status auth di `docs/ui-ux/customer-flow.md` sudah sesuai kode; skenario auth/admin/aksesibilitas ditambahkan di atas; polling antrean admin disamakan ke 15 detik.
 - [ ] **Tidak dikerjakan:** secret cron masih bisa lewat query string (`?secret=`) karena kontrak API v1.0 mengizinkannya. Risiko: secret bisa masuk log URL; pakai header Bearer untuk cron produksi.
-

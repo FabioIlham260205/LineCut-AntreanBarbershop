@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { NotificationChannel } from "@/types/notification";
+import type { NotificationSettingChannel } from "@/types/settings";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -34,7 +34,7 @@ function integerField(
     .max(max, `${label} maksimal ${max}.`);
 }
 
-const channelSchema = z.enum(["IN_APP", "WEB_PUSH", "WHATSAPP"]);
+const channelSchema = z.enum(["IN_APP", "WEB_PUSH"]);
 
 export const settingsFormSchema = z.object({
   barbershop: z.object({
@@ -80,7 +80,7 @@ export const settingsFormSchema = z.object({
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 export const NOTIFICATION_CHANNEL_OPTIONS: Array<{
-  value: NotificationChannel;
+  value: NotificationSettingChannel;
   label: string;
   description: string;
 }> = [
@@ -93,10 +93,5 @@ export const NOTIFICATION_CHANNEL_OPTIONS: Array<{
     value: "WEB_PUSH",
     label: "Web push",
     description: "Kirim lewat izin push browser pelanggan.",
-  },
-  {
-    value: "WHATSAPP",
-    label: "WhatsApp",
-    description: "Kirim pesan ke nomor WhatsApp pelanggan.",
   },
 ];
