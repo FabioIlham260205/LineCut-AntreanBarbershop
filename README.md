@@ -155,17 +155,34 @@ Setelah itu buka halaman Notifikasi sebagai customer dan aktifkan notifikasi bro
 
 Akun di atas hanya untuk development. Jangan dipakai apa adanya di production.
 
-## Catatan deploy
+## Deploy ke Vercel
 
-- Jalankan migrasi database, termasuk `backend/drizzle/0003_cheerful_selene.sql`.
-- Isi environment backend di Vercel: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`,
-  `FRONTEND_ORIGIN`, `COOKIE_SAMESITE`, `CRON_SECRET`, `VAPID_*`, dan `SMTP_*`.
+Repo ini dideploy sebagai dua project Vercel dari repo yang sama.
+
+### Backend
+
+- Root Directory: `backend`, framework Next.js.
+- Isi environment: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN`,
+  `COOKIE_SAMESITE=lax`, `CRON_SECRET`, `VAPID_*`, dan `SMTP_*`.
 - Isi `FRONTEND_ORIGIN` dengan domain frontend production.
+- Jalankan migrasi database, termasuk `backend/drizzle/0003_cheerful_selene.sql`.
+
+### Frontend
+
+- Root Directory: `frontend`, framework Vite, build `npm run build`, output `dist`.
+- Isi environment: `VITE_API_BASE_URL=/api` dan `BACKEND_URL=https://domain-backend-kamu.vercel.app`
+  (origin backend tanpa garis miring di akhir).
+- `frontend/vercel.json` meneruskan `/api/*` ke backend lewat `BACKEND_URL` dan
+  mengembalikan route SPA lain ke `index.html`, jadi cookie login tetap same-origin.
+- Setelah mengubah environment di Vercel, redeploy project terkait.
+
+### Setelah deploy
+
 - Web Push hanya berjalan di HTTPS.
 - Cek menu **Super Admin → Pengaturan** dan pastikan nama, alamat, serta telepon
   toko sudah sesuai data asli.
-- Frontend memakai `VITE_API_BASE_URL=/api`. Kalau backend berada di domain berbeda,
-  arahkan ke URL backend dan sesuaikan pengaturan cookie/CORS.
+- Kalau memakai domain custom, sesuaikan `FRONTEND_ORIGIN` di backend dan
+  `BACKEND_URL` di frontend.
 
 ## Dokumentasi lain
 
